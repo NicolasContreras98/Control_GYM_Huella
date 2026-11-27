@@ -12,7 +12,7 @@ namespace Control_Gym.Properties {
     
     
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "17.11.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "18.10.0.0")]
     internal sealed partial class Settings : global::System.Configuration.ApplicationSettingsBase {
         
         private static Settings defaultInstance = ((Settings)(global::System.Configuration.ApplicationSettingsBase.Synchronized(new Settings())));
@@ -32,6 +32,186 @@ namespace Control_Gym.Properties {
             }
             set {
                 this["MetodoVerificacion"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Orange2")]
+        public string ColorEnfasis {
+            get {
+                return ((string)(this["ColorEnfasis"]));
+            }
+            set {
+                this["ColorEnfasis"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Modo Ventana")]
+        public string IniciarEn {
+            get {
+                return ((string)(this["IniciarEn"]));
+            }
+            set {
+                this["IniciarEn"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Segoe UI")]
+        public string FuenteBase {
+            get {
+                return ((string)(this["FuenteBase"]));
+            }
+            set {
+                this["FuenteBase"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Normal")]
+        public string TamanioFuente {
+            get {
+                return ((string)(this["TamanioFuente"]));
+            }
+            set {
+                this["TamanioFuente"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool ActivarSonidos {
+            get {
+                return ((bool)(this["ActivarSonidos"]));
+            }
+            set {
+                this["ActivarSonidos"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool ActivarVoz {
+            get {
+                return ((bool)(this["ActivarVoz"]));
+            }
+            set {
+                this["ActivarVoz"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool ModoOscuro {
+            get {
+                return ((bool)(this["ModoOscuro"]));
+            }
+            set {
+                this["ModoOscuro"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool LimitarAccesoDiario {
+            get {
+                return ((bool)(this["LimitarAccesoDiario"]));
+            }
+            set {
+                this["LimitarAccesoDiario"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("CONTROL GYM")]
+        public string NombreGimnasio {
+            get {
+                return ((string)(this["NombreGimnasio"]));
+            }
+            set {
+                this["NombreGimnasio"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string RutaLogoGimnasio {
+            get {
+                return ((string)(this["RutaLogoGimnasio"]));
+            }
+            set {
+                this["RutaLogoGimnasio"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string TelegramBotToken {
+            get {
+                return ((string)(this["TelegramBotToken"]));
+            }
+            set {
+                this["TelegramBotToken"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string TelegramChatId {
+            get {
+                return ((string)(this["TelegramChatId"]));
+            }
+            set {
+                this["TelegramChatId"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool BackupTelegramActivo {
+            get {
+                return ((bool)(this["BackupTelegramActivo"]));
+            }
+            set {
+                this["BackupTelegramActivo"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string UltimoBackupTelegram {
+            get {
+                return ((string)(this["UltimoBackupTelegram"]));
+            }
+            set {
+                this["UltimoBackupTelegram"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("1 vez al día")]
+        public string TelegramFrecuencia {
+            get {
+                return ((string)(this["TelegramFrecuencia"]));
+            }
+            set {
+                this["TelegramFrecuencia"] = value;
             }
         }
     }

@@ -1,77 +1,28 @@
-## Archivos y carpetas generados por Visual Studio
-.vscode/
-=======
-# Ignorar archivos binarios generados por Visual Studio
-/bin/
-/obj/
-
-# Ignorar archivos de configuración local
-app.config
-
-# Ignorar archivos de salida del depurador
-*.suo
-*.user
-*.pdb
-
-# Archivos y carpetas generados por Visual Studio
-.vscode/
-.vs/
-bin/
-obj/
-
-# Configuración de usuario y archivos temporales de Visual Studio
-*.suo
-*.user
-*.suo
-*.user
-*.suo
-*.user
-
-# Archivos de respaldo y caché
-[Bb]in/
-[Dd]ebug/
-[Rr]elease/
-ipch/
-obj/
-[Rr]eleaseNotes/
-[Tt]estResults/
-
-# Archivos de proyecto generados automáticamente
-[Tt]humbs.db
+# Carpetas de compilación y paquetes de .NET / Visual Studio
 [Bb]in/
 [Oo]bj/
-
-# Archivos de caché de NuGet
 packages/
-*.lock.json
-*.backup.json
+.vs/
+.vscode/
+.idea/
+TestResults/
+ipch/
 
-# Carpeta "packages" generada por NuGet Package Restore
-packages/
-
-# Registros y archivos de seguimiento
-*.log
-*.logs
-
-# Archivos de usuario y configuración de Visual Studio
+# Archivos de usuario y temporales de Visual Studio
 *.suo
 *.user
 *.userosscache
 *.sln.docstates
+*.pdb
+*.log
+*.logs
+*.lock.json
+*.backup.json
 
-# Carpeta de caché de Rider IDE
-.idea/
-.idea/
-
-# Carpeta de caché de Visual Studio Code
-.vscode/
-
-# Archivos temporales generados durante la compilación
+# Archivos del sistema y temporales
+Thumbs.db
+Desktop.ini
 .~
 
-# Caché de archivos de usuario
-Desktop.ini
-
-# Archivos de proyecto específicos de Windows Forms
-*.suo
-*.user
+# Instaladores compilados (se suben en GitHub Releases, no en el código)
+ControlGym_Setup_*.exe

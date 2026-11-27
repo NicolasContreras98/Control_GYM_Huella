@@ -3,7 +3,52 @@
   <Profiles />
   <Settings>
     <Setting Name="MetodoVerificacion" Type="System.String" Scope="User">
-      <Value Profile="(Default)">Lector de huellas</Value>
+      <Value Profile="(Default)">Teclado</Value>
+    </Setting>
+    <Setting Name="ColorEnfasis" Type="System.String" Scope="User">
+      <Value Profile="(Default)">#EA580C</Value>
+    </Setting>
+    <Setting Name="IniciarEn" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Pantalla Completa</Value>
+    </Setting>
+    <Setting Name="FuenteBase" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Segoe UI</Value>
+    </Setting>
+    <Setting Name="TamanioFuente" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Normal</Value>
+    </Setting>
+    <Setting Name="ActivarSonidos" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">True</Value>
+    </Setting>
+    <Setting Name="ActivarVoz" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">True</Value>
+    </Setting>
+    <Setting Name="ModoOscuro" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">True</Value>
+    </Setting>
+    <Setting Name="LimitarAccesoDiario" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">True</Value>
+    </Setting>
+    <Setting Name="NombreGimnasio" Type="System.String" Scope="User">
+      <Value Profile="(Default)">CONTROL GYM</Value>
+    </Setting>
+    <Setting Name="RutaLogoGimnasio" Type="System.String" Scope="User">
+      <Value Profile="(Default)" />
+    </Setting>
+    <Setting Name="TelegramBotToken" Type="System.String" Scope="User">
+      <Value Profile="(Default)" />
+    </Setting>
+    <Setting Name="TelegramChatId" Type="System.String" Scope="User">
+      <Value Profile="(Default)" />
+    </Setting>
+    <Setting Name="BackupTelegramActivo" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
+    <Setting Name="UltimoBackupTelegram" Type="System.String" Scope="User">
+      <Value Profile="(Default)" />
+    </Setting>
+    <Setting Name="TelegramFrecuencia" Type="System.String" Scope="User">
+      <Value Profile="(Default)">1 vez al día</Value>
     </Setting>
   </Settings>
 </SettingsFile>
