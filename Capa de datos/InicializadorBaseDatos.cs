@@ -133,8 +133,8 @@ namespace Control_Gym.Capa_de_datos
             string nombreBD = ObtenerNombreBaseDatosConfig();
             string cadenaCache = LeerCadenaCache();
             string baseCs = !string.IsNullOrWhiteSpace(cadenaCache)
-                ? cadenaCache
-                : @"Server=localhost\SQLEXPRESS;Database=control_gym_huella;Trusted_Connection=True;";
+                 ? cadenaCache
+                 : @"Server=(localdb)\MSSQLLocalDB;Database=control_gym_huella;Integrated Security=True;";
 
             var builder = new SqlConnectionStringBuilder(baseCs)
             {
@@ -302,10 +302,13 @@ namespace Control_Gym.Capa_de_datos
                     GuardarCadenaCache(cadenaOk);
                     return cadenaOk;
                 }
-                ultimoError = ex;
+                if (ultimoError == null)
+                    ultimoError = ex;
             }
 
             reportarEstado?.Invoke("⏳ Despertando motor SQL Server (puede demorar unos segundos)...");
+            ultimoError = null;
+
             for (int i = 0; i < candidatas.Count; i++)
             {
                 Thread.Sleep(1500);
@@ -314,7 +317,8 @@ namespace Control_Gym.Capa_de_datos
                     GuardarCadenaCache(cadenaOk);
                     return cadenaOk;
                 }
-                ultimoError = ex;
+                if (ultimoError == null)
+                    ultimoError = ex;
             }
 
             throw new Exception("No se pudo conectar a ninguna instancia local de SQL Server tras varios intentos.", ultimoError);
@@ -424,10 +428,10 @@ namespace Control_Gym.Capa_de_datos
             }
             catch { }
 
+            candidatas.Add(@"Server=(localdb)\MSSQLLocalDB;Database=master;Integrated Security=True;");
             candidatas.Add(@"Server=localhost\SQLEXPRESS;Database=master;Integrated Security=True;");
             candidatas.Add(@"Server=.\SQLEXPRESS;Database=master;Integrated Security=True;");
             candidatas.Add(@"Server=.;Database=master;Integrated Security=True;");
-            candidatas.Add(@"Server=(localdb)\MSSQLLocalDB;Database=master;Integrated Security=True;");
 
             return candidatas;
         }

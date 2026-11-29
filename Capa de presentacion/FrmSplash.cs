@@ -146,8 +146,9 @@ namespace Control_Gym.Capa_de_presentacion
             catch (Exception ex)
             {
                 ErrorInicializacion = ex;
+                string detalle = ex.InnerException != null ? $"\n\nDetalle técnico: {ex.InnerException.Message}" : "";
                 MessageBox.Show(
-                    $"No se pudo inicializar el sistema:\n\n{ex.Message}",
+                    $"No se pudo inicializar el sistema:\n\n{ex.Message}{detalle}",
                     "Error de Inicio",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
