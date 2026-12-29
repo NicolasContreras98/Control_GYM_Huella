@@ -881,8 +881,15 @@ namespace Control_Gym.Capa_de_presentacion
             }
 
             LimpiarFormularioModal();
-            InicializarFormulario();
+            AlCerrarModal();
+            ActualizarLayoutSuperiorYGrilla();
+            ActualizarUISelectores();
+            ReordenarLayoutFiltros();
+            AplicarEstadoVistaGrilla();
+            EvaluarEstadoBotones();
         }
+
+        protected virtual void AlCerrarModal() { }
 
         protected virtual void FinalizarAccionModal(string mensaje)
         {

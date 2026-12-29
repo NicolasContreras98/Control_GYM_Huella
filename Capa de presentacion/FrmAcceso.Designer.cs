@@ -379,7 +379,6 @@
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Verificación";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.FrmChequeo_FormClosing);
-            this.Leave += new System.EventHandler(this.FrmChequeo_Leave);
             this.tlpPrincipal.ResumeLayout(false);
             this.pnlCardTop.ResumeLayout(false);
             this.tlpTopInner.ResumeLayout(false);

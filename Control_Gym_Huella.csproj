@@ -158,9 +158,9 @@
     <Compile Include="Capa de datos\TipoProductoRepositorio.cs" />
     <Compile Include="Capa de datos\TurnoActualRepositorio.cs" />
     <Compile Include="Capa de datos\VentaRepositorio.cs" />
-    <Compile Include="ClasesAuxilares\BitmapFormat.cs" />
-    <Compile Include="ClasesAuxilares\ColorItem.cs" />
-    <Compile Include="ClasesAuxilares\ConfigGimnasio.cs" />
+    <Compile Include="ClasesAuxiliares\BitmapFormat.cs" />
+    <Compile Include="ClasesAuxiliares\ColorItem.cs" />
+    <Compile Include="ClasesAuxiliares\ConfigGimnasio.cs" />
     <Compile Include="Capa de presentacion\DateTimePickerDark.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -326,17 +326,18 @@
     <Compile Include="Capa de presentacion\RoundedPictureBox.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="ClasesAuxilares\OverlayHelper.cs" />
-    <Compile Include="ClasesAuxilares\SesionUsuario.cs" />
-    <Compile Include="ClasesAuxilares\TutorialGuiadoManager.cs" />
-    <Compile Include="ClasesAuxilares\MetodosReutilizables.cs" />
-    <Compile Include="ClasesAuxilares\VisorRecorteLogo.cs">
+    <Compile Include="ClasesAuxiliares\GestorBiometrico.cs" />
+    <Compile Include="ClasesAuxiliares\OverlayHelper.cs" />
+    <Compile Include="ClasesAuxiliares\SesionUsuario.cs" />
+    <Compile Include="ClasesAuxiliares\TutorialGuiadoManager.cs" />
+    <Compile Include="ClasesAuxiliares\MetodosReutilizables.cs" />
+    <Compile Include="ClasesAuxiliares\VisorRecorteLogo.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="ClasesAuxilares\TemaManager.cs" />
-    <Compile Include="ClasesAuxilares\ValidadorCamposModal.cs" />
+    <Compile Include="ClasesAuxiliares\TemaManager.cs" />
+    <Compile Include="ClasesAuxiliares\ValidadorCamposModal.cs" />
     <EmbeddedResource Include="Capa de presentacion\FrmAbrirCaja.resx">
       <DependentUpon>FrmAbrirCaja.cs</DependentUpon>
     </EmbeddedResource>
@@ -437,7 +438,7 @@
   <ItemGroup>
     <Content Include=".gitignore" />
     <Content Include="libzkfpcsharp.dll" />
-    <EmbeddedResource Include="ClasesAuxilares\BaseDeDatosControlGymHuella.sql" />
+    <EmbeddedResource Include="ClasesAuxiliares\BaseDeDatosControlGymHuella.sql" />
     <Content Include="control-gym-logo.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>

@@ -1,5 +1,6 @@
 ﻿using Control_Gym.Capa_de_datos;
 using Control_Gym.Capa_de_presentacion;
+using Control_Gym.CkasesAuxiliares;
 using libzkfpcsharp;
 using System;
 using System.Data;
@@ -9,16 +10,35 @@ namespace Control_Gym
 {
     internal static class Program
     {
+        // Estado espejo mantenido por compatibilidad; el hardware y el modo real viven en GestorBiometrico.
         public static bool isRegistering { get; set; } = false;
         public static bool isModifiying { get; set; } = false;
         public static bool isIdentifying { get; set; } = true;
         public static int idSocioSeleccionado { get; set; } = -1;
-        public static zkfp fpInstance { get; set; } = new zkfp();
+        public static zkfp fpInstance { get; set; } = null;
         public static int RegisterCount { get; set; } = 0;
         public static int REGISTER_FINGER_COUNT { get; set; } = 3;
-        public static byte[][] RegTmps { get; set; } = new byte[REGISTER_FINGER_COUNT][];
+        public static byte[][] RegTmps { get; set; } = CrearMatrizHuellas(3, 2048);
         public static byte[] CapTmp { get; set; } = new byte[2048];
-        public static byte[] HuellaTemplate { get; set; } = new byte[2048];
+        public static byte[] HuellaTemplate { get; set; } = null;
+
+        public static byte[][] CrearMatrizHuellas(int cantidad, int tamanioTemplate = 2048)
+        {
+            int count = Math.Max(1, cantidad);
+            var matriz = new byte[count][];
+            for (int i = 0; i < count; i++)
+                matriz[i] = new byte[tamanioTemplate];
+            return matriz;
+        }
+
+        public static void ResetearEstadoHuellas()
+        {
+            RegisterCount = 0;
+            REGISTER_FINGER_COUNT = 3;
+            RegTmps = CrearMatrizHuellas(REGISTER_FINGER_COUNT, 2048);
+            CapTmp = new byte[2048];
+            HuellaTemplate = null;
+        }
 
         [STAThread]
         static void Main()
@@ -84,6 +104,8 @@ namespace Control_Gym
                         }
                     }
                 }
+
+                Application.Run(new FrmLogin());
             }
             catch (Exception ex)
             {
@@ -93,10 +115,15 @@ namespace Control_Gym
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error
                 );
-                return;
             }
-
-            Application.Run(new FrmLogin());
+            finally
+            {
+                try
+                {
+                    GestorBiometrico.Instancia.ApagarDispositivo();
+                }
+                catch { }
+            }
         }
     }
 }

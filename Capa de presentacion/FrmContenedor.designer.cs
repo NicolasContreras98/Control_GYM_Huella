@@ -145,7 +145,7 @@
             this.btnAcceso.TabIndex = 26;
             this.btnAcceso.Text = "   👆 ACCESO";
             this.btnAcceso.UseVisualStyleBackColor = false;
-            this.btnAcceso.Click += new System.EventHandler(this.btnVerificacion_Click);
+            this.btnAcceso.Click += new System.EventHandler(this.btnAcceso_Click);
             // 
             // btnSocios
             // 

@@ -118,8 +118,24 @@ namespace Control_Gym.Capa_de_presentacion
             CultureInfo cultura = new CultureInfo("es-ES");
 
             int diasNuevos = 30;
-            if (cbTipoMembresia.SelectedItem is DataRowView filaSeleccionada)
+
+            if (cbTipoMembresia.SelectedItem is DataRowView filaSeleccionada &&
+                filaSeleccionada.Row.Table.Columns.Contains("cantidad_dias") &&
+                filaSeleccionada["cantidad_dias"] != DBNull.Value)
+            {
                 diasNuevos = Convert.ToInt32(filaSeleccionada["cantidad_dias"]);
+            }
+            else if (cbTipoMembresia.DataSource is DataTable dtTipos &&
+                     cbTipoMembresia.SelectedValue != null &&
+                     int.TryParse(cbTipoMembresia.SelectedValue.ToString(), out int codTipoSel))
+            {
+                DataRow fila = dtTipos.AsEnumerable()
+                    .FirstOrDefault(r => Convert.ToInt32(r["cod_tipo_membresia"]) == codTipoSel);
+                if (fila != null && fila.Table.Columns.Contains("cantidad_dias") && fila["cantidad_dias"] != DBNull.Value)
+                {
+                    diasNuevos = Convert.ToInt32(fila["cantidad_dias"]);
+                }
+            }
 
             int diasTotales = diasNuevos + (esRenovacion ? _diasRestantesRenovacion : 0);
 
@@ -159,6 +175,41 @@ namespace Control_Gym.Capa_de_presentacion
             this._dniSocioTemp = (dniSocio ?? string.Empty).Trim().ToUpperInvariant();
             MessageBox.Show("✨ ¡Socio registrado exitosamente!\n\nPor favor, asigne una membresía inicial para completar el alta del socio.", "Paso 2: Asignar Membresía", MessageBoxButtons.OK, MessageBoxIcon.Information);
             btnNuevo.PerformClick();
+        }
+
+        public void RenovarMembresiaDesdeSocio(string dniSocio)
+        {
+            string dniLimpio = (dniSocio ?? string.Empty).Trim().ToUpperInvariant();
+            if (string.IsNullOrWhiteSpace(dniLimpio)) return;
+
+            // Si estaba en historial, volvemos a la vista normal
+            if (_viendoHistorialCambios)
+                BtnHistorialCambios_Click(null, EventArgs.Empty);
+
+            // Aseguramos datos actualizados y filtro Inactivos sin restricción de mes
+            CargarGrilla();
+            LimpiarFiltros();
+            EstadoActivoSeleccionado = false;
+            btnDesactivar.Text = "✅ Activar";
+            btnDesactivar.Tag = "Activar";
+            TemaManager.AplicarTemaAControl(btnDesactivar);
+            CambiarFechaOculta(DateTime.Today, TipoFiltroFecha.Todos);
+
+            txtBuscar.Text = dniLimpio;
+            FiltrarDatos();
+
+            if (dgvGrilla.Rows.Count > 0)
+            {
+                dgvGrilla.ClearSelection();
+                dgvGrilla.Rows[0].Selected = true;
+                BtnRenovar_Click(null, EventArgs.Empty);
+            }
+            else
+            {
+                MessageBox.Show(
+                    "⚠️ No se encontró la membresía vencida del socio en la grilla.\n\nFiltre por 'Inactivos' y búsquelo manualmente para renovarla.",
+                    "Membresía no encontrada", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         public override void InicializarFormulario()
@@ -594,7 +645,7 @@ namespace Control_Gym.Capa_de_presentacion
                 return false;
             }
 
-            if (!socioRepo.SocioEstaActivo(idSocioActual))
+            if (!esRenovacion && !socioRepo.SocioEstaActivo(idSocioActual))
             {
                 MessageBox.Show(
                     "⚠️ El socio seleccionado se encuentra DESACTIVADO.\n\nPrimero debe activarlo desde el módulo de Socios.",
@@ -617,16 +668,6 @@ namespace Control_Gym.Capa_de_presentacion
         {
             if (CargarDatosDeFilaSeleccionada())
             {
-                if (!socioRepo.SocioEstaActivo(idSocioActual))
-                {
-                    MessageBox.Show(
-                        "⚠️ No se puede renovar la membresía porque el socio se encuentra DESACTIVADO.\n\nPrimero debe activar al socio desde el módulo de Socios.",
-                        "Socio Desactivado",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-                    return;
-                }
-
                 DataGridViewRow fila = dgvGrilla.SelectedRows[0];
                 int diasRestantes = 0;
 
@@ -732,6 +773,7 @@ namespace Control_Gym.Capa_de_presentacion
 
             if (esRenovacion)
             {
+                ActualizarTextosSelector();
                 if (membresiaRepo.RenovarMembresia(codMembresia, codTipo, _fechaInicioMembresia, _fechaFinMembresia, SesionUsuario.IdSesionCaja, SesionUsuario.Dni, cbMedioPago.Text))
                     FinalizarAccionModal("✨ Membresía renovada y activada correctamente.");
                 return;

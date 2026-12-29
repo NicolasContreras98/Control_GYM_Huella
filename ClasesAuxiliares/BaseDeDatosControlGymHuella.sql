@@ -356,7 +356,6 @@ BEGIN
 END
 GO
 
--- DESACTIVAR SOCIO (Borrado Lógico)
 CREATE PROCEDURE sp_DesactivarSocio
     @id_socio INT,
     @DesactivarFinanzas BIT = 0
@@ -367,15 +366,23 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        UPDATE socios SET estado = 0 WHERE id_socio = @id_socio;
-        DELETE FROM huellas_digitales WHERE id_socio = @id_socio;
+        UPDATE socios
+        SET estado = 0
+        WHERE id_socio = @id_socio;
 
         IF @DesactivarFinanzas = 1
         BEGIN
-            UPDATE membresias SET estado = 0 WHERE id_socio = @id_socio AND estado = 1;
-            
-            UPDATE cuotas SET estado = 0 
-            WHERE cod_membresia IN (SELECT cod_membresia FROM membresias WHERE id_socio = @id_socio);
+            UPDATE membresias
+            SET estado = 0
+            WHERE id_socio = @id_socio AND estado = 1;
+
+            UPDATE cuotas
+            SET estado = 0
+            WHERE cod_membresia IN (
+                SELECT cod_membresia
+                FROM membresias
+                WHERE id_socio = @id_socio
+            );
         END
 
         COMMIT;

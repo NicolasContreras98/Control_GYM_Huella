@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Drawing;
 using System.Globalization;
+using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
@@ -48,6 +49,43 @@ namespace Control_Gym
             {
                 textBox.Text = "";
             }
+        }
+
+        public static string LimpiarDocumento(string documento)
+        {
+            return (documento ?? string.Empty).Replace(".", "").Trim().ToUpperInvariant();
+        }
+
+        public static void FormatearDocumentoConMiles(this TextBoxBase txt)
+        {
+            if (txt == null) return;
+            if (txt.Tag is string s && s == "FORMATEANDO_DNI") return;
+
+            if (string.IsNullOrWhiteSpace(txt.Text))
+            {
+                txt.Tag = "FORMATEANDO_DNI";
+                txt.Text = string.Empty;
+                txt.Tag = null;
+                return;
+            }
+
+            string limpio = LimpiarDocumento(txt.Text);
+            string resultado;
+
+            if (limpio.All(char.IsDigit) && limpio.Length >= 4 && ulong.TryParse(limpio, out ulong valor))
+                resultado = valor.ToString("N0", CultureAr);
+            else
+                resultado = limpio;
+
+            if (txt.Text == resultado) return;
+
+            int cursorDesdeElFinal = txt.Text.Length - txt.SelectionStart;
+
+            txt.Tag = "FORMATEANDO_DNI";
+            txt.Text = resultado;
+            txt.SelectionStart = Math.Max(0, Math.Min(txt.Text.Length, txt.Text.Length - cursorDesdeElFinal));
+            txt.SelectionLength = 0;
+            txt.Tag = null;
         }
 
         public static Color ObtenerColorFlujo(bool esEgreso) => esEgreso

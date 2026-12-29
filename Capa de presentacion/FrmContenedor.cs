@@ -1,5 +1,6 @@
 ﻿using Control_Gym.Capa_de_datos;
 using Control_Gym.Capa_de_presentacion;
+using Control_Gym.CkasesAuxiliares;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -35,7 +36,7 @@ namespace Control_Gym
 
                 AplicarIdentidadGimnasio();
                 ConfigGimnasio.DatosActualizados += AplicarIdentidadGimnasio;
-                this.FormClosed += (s, e) => ConfigGimnasio.DatosActualizados -= AplicarIdentidadGimnasio;
+                this.FormClosed += FrmContenedor_FormClosed;
 
 
                 ConfigurarAccesoSegunRol();
@@ -48,7 +49,7 @@ namespace Control_Gym
                 AplicarModoInicio();
 
                 // 3. Apertura de pantalla inicial
-                NavegarA<FrmAcceso>(btnAcceso, "verificación");
+                NavegarA<FrmAcceso>(btnAcceso, "Acceso");
 
                 ActualizarDatosSesionEnBarra();
 
@@ -58,6 +59,12 @@ namespace Control_Gym
             {
                 MessageBox.Show("🚨 Error crítico al inicializar:\n" + ex.Message, "Error de Sistema", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void FrmContenedor_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            ConfigGimnasio.DatosActualizados -= AplicarIdentidadGimnasio;
+            GestorBiometrico.Instancia.ApagarDispositivo();
         }
 
         private void ActualizarDatosSesionEnBarra()
@@ -247,6 +254,12 @@ namespace Control_Gym
 
         private void NavegarA<T>(object sender, string nombreModulo, Action<T> alAbrir = null) where T : Form
         {
+            if (typeof(T) != typeof(FrmAcceso) &&
+                GestorBiometrico.Instancia.ModoActual == ModoBiometrico.Verificacion)
+            {
+                GestorBiometrico.Instancia.EstablecerModo(ModoBiometrico.Inactivo, -1);
+            }
+
             panelContenedor.NavegarAFormularioCacheado<T>(
                 sender as Button,
                 alAbrir,
@@ -265,8 +278,12 @@ namespace Control_Gym
 
         public void AbrirFormMembresias(string dni) => NavegarA<FrmMembresias>(btnMembresias, "Membresías", frm => frm.RegistrarNuevaMembresiaDesdeSocio(dni));
 
-        private void btnVerificacion_Click(object sender, EventArgs e) =>
-            NavegarA<FrmAcceso>(sender, "verificación", frm => frm.FocalizarInputDni());
+        private void btnAcceso_Click(object sender, EventArgs e) =>
+            NavegarA<FrmAcceso>(sender, "verificación", frm =>
+            {
+                frm.ActivarVerificacionSiCorresponde();
+                frm.FocalizarInputDni();
+            });
 
         private void btnSocios_Click(object sender, EventArgs e) =>
             NavegarA<FrmSocio>(sender, "Socios", frm => frm.InicializarFormulario());
@@ -715,6 +732,8 @@ namespace Control_Gym
             SesionUsuario.IdRol = 0;
             SesionUsuario.IdSesionCaja = 0;
 
+            GestorBiometrico.Instancia.EstablecerModo(ModoBiometrico.Inactivo, -1);
+
             timerFechaHora.Stop();
 
             FrmLogin loginExistente = Application.OpenForms.OfType<FrmLogin>().FirstOrDefault();
@@ -732,5 +751,9 @@ namespace Control_Gym
 
             this.Dispose();
         }
+
+        public void AbrirFormMembresiasParaRenovar(string dni) =>
+            NavegarA<FrmMembresias>(btnMembresias, "Membresías", frm => frm.RenovarMembresiaDesdeSocio(dni));
+
     }
 }

@@ -10,17 +10,15 @@ namespace Control_Gym.Capa_de_datos
 
         public DataTable ObtenerTodos()
         {
-            // 🔄 Desactivar automáticamente membresías cuya fecha_fin ya pasó (conservando sus cuotas cobradas)
-            HelperBD.EjecutarAccion(
-                "UPDATE membresias SET estado = 0 WHERE estado = 1 AND CAST(fecha_fin AS DATE) < CAST(GETDATE() AS DATE);");
+            DesactivarVencidosAutomaticamente();
 
             return HelperBD.EjecutarLectura(@"
-                SELECT m.cod_membresia, m.cod_tipo_membresia, m.id_socio, s.dni_socio, (s.nombre + ' ' + s.apellido) AS nombre_completo,
-                       m.fecha_inicio, m.fecha_fin, t.nombre AS tipo_membresia, CAST(t.precio AS INT) AS precio, t.cantidad_dias, m.estado
-                FROM membresias m
-                LEFT JOIN tipos_membresias t ON m.cod_tipo_membresia = t.cod_tipo_membresia
-                LEFT JOIN socios s ON m.id_socio = s.id_socio
-                ORDER BY m.fecha_inicio DESC;");
+        SELECT m.cod_membresia, m.cod_tipo_membresia, m.id_socio, s.dni_socio, (s.nombre + ' ' + s.apellido) AS nombre_completo,
+               m.fecha_inicio, m.fecha_fin, t.nombre AS tipo_membresia, CAST(t.precio AS INT) AS precio, t.cantidad_dias, m.estado
+        FROM membresias m
+        LEFT JOIN tipos_membresias t ON m.cod_tipo_membresia = t.cod_tipo_membresia
+        LEFT JOIN socios s ON m.id_socio = s.id_socio
+        ORDER BY m.fecha_inicio DESC;");
         }
 
         public int Guardar(int codTipoMembresia, int idSocio, DateTime fechaInicio, DateTime fechaFin, int idSesionCaja, string dniEmpleado, string medioPago)
@@ -281,16 +279,14 @@ namespace Control_Gym.Capa_de_datos
             {
                 return HelperBD.EjecutarAccionTransaccional((conn, tx) =>
                 {
-                    using (SqlCommand cmdCheckSocio = new SqlCommand(@"
-                        IF NOT EXISTS (
-                            SELECT 1 FROM membresias m
-                            INNER JOIN socios s ON m.id_socio = s.id_socio
-                            WHERE m.cod_membresia = @id AND s.estado = 1
-                        )
-                        RAISERROR('No se puede renovar la membresía de un socio desactivado.', 16, 1);", conn, tx))
+                    using (SqlCommand cmdActSocio = new SqlCommand(@"
+                        UPDATE socios
+                        SET estado = 1
+                        WHERE id_socio = (SELECT id_socio FROM membresias WHERE cod_membresia = @id)
+                          AND estado = 0;", conn, tx))
                     {
-                        cmdCheckSocio.Parameters.AddWithValue("@id", codMembresia);
-                        cmdCheckSocio.ExecuteNonQuery();
+                        cmdActSocio.Parameters.AddWithValue("@id", codMembresia);
+                        cmdActSocio.ExecuteNonQuery();
                     }
 
                     using (SqlCommand cmdCheckTipo = new SqlCommand(
@@ -593,6 +589,54 @@ namespace Control_Gym.Capa_de_datos
             {
                 System.Windows.Forms.MessageBox.Show($"⚠️ {ex.Message}", "Operación Bloqueada", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Warning);
             }
+        }
+
+        public void DesactivarVencidosAutomaticamente()
+        {
+            HelperBD.EjecutarAccionTransaccional((conn, tx) =>
+            {
+                // 1. Desactivar membresías vencidas (sin tocar cuotas ni movimientos_caja)
+                using (SqlCommand cmdMem = new SqlCommand(@"
+            UPDATE membresias
+            SET estado = 0
+            WHERE estado = 1
+              AND CAST(fecha_fin AS DATE) < CAST(GETDATE() AS DATE);", conn, tx))
+                {
+                    cmdMem.ExecuteNonQuery();
+                }
+
+                // 2. Desactivar socios activos cuya membresía más reciente ya venció
+                //    (no afecta socios sin membresía ni socios con alguna membresía vigente)
+                using (SqlCommand cmdSoc = new SqlCommand(@"
+            ;WITH UltimaMembresia AS (
+                SELECT
+                    id_socio,
+                    fecha_fin,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY id_socio
+                        ORDER BY fecha_fin DESC, cod_membresia DESC
+                    ) AS rn
+                FROM membresias
+            )
+            UPDATE s
+            SET s.estado = 0
+            FROM socios s
+            INNER JOIN UltimaMembresia um
+                ON um.id_socio = s.id_socio
+               AND um.rn = 1
+            WHERE s.estado = 1
+              AND CAST(um.fecha_fin AS DATE) < CAST(GETDATE() AS DATE)
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM membresias m2
+                  WHERE m2.id_socio = s.id_socio
+                    AND m2.estado = 1
+                    AND CAST(m2.fecha_fin AS DATE) >= CAST(GETDATE() AS DATE)
+              );", conn, tx))
+                {
+                    cmdSoc.ExecuteNonQuery();
+                }
+            });
         }
     }
 }

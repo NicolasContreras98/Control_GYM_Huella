@@ -413,30 +413,21 @@ namespace Control_Gym
             Func<string, bool> esDuplicado = null,
             string mensajeDuplicado = "⚠️ Este documento ya se encuentra registrado.")
         {
-            if (txtDni != null)
-            {
-                txtDni.Leave += (s, e) =>
-                {
-                    if (!string.IsNullOrWhiteSpace(txtDni.Text))
-                        txtDni.Text = txtDni.Text.Trim().ToUpperInvariant();
-                };
-            }
-
             RegistrarCampo(
                 txtDni,
                 obligatorio: true,
                 validadorFormato: v =>
                 {
-                    string limpio = v.Trim().ToUpperInvariant();
+                    string limpio = MetodosReutilizables.LimpiarDocumento(v);
                     return limpio.Length >= 5 &&
                            limpio.Length <= 20 &&
                            limpio.Any(char.IsDigit) &&
                            limpio.All(c => (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-');
                 },
-                mensajeFormatoInvalido: "Ingresa un documento válido (5 a 20 caracteres: letras, números o guion, sin puntos ni espacios).",
+                mensajeFormatoInvalido: "Ingresa un documento válido (5 a 20 caracteres: letras, números o guion).",
                 esDuplicado: esDuplicado == null
                     ? (Func<string, bool>)null
-                    : v => esDuplicado(v.Trim().ToUpperInvariant()),
+                    : v => esDuplicado(MetodosReutilizables.LimpiarDocumento(v)),
                 mensajeDuplicado: mensajeDuplicado
             );
         }
@@ -1170,6 +1161,38 @@ namespace Control_Gym
             ConfigurarLeyendaEstado(lbl, textoPendiente, textoValido);
             panelContenedor.Controls.Add(lbl);
             return lbl;
+        }
+
+        public void RegistrarHuella(
+            PictureBox picHuella,
+            Func<bool> tieneHuellaEnModoActual,
+            string mensajeInvalido = "👆 Debe registrar la huella del socio.")
+        {
+            if (picHuella == null) return;
+
+            var regla = new ReglaCampoModal
+            {
+                Control = picHuella,
+                Obligatorio = true,
+                ObligatorioEnEdicion = false,
+                ValidadorPersonalizado = () => tieneHuellaEnModoActual == null || tieneHuellaEnModoActual(),
+                ObtenerSnapshotValor = () => picHuella.Image,
+                MensajeFormatoInvalido = mensajeInvalido,
+                OcultarEstadoValido = true
+            };
+
+            _reglas.Add(regla);
+            _controlesSuscritos.Add(picHuella);
+        }
+
+        public void NotificarCambioHuella(PictureBox picHuella)
+        {
+            if (picHuella == null) return;
+            var regla = _reglas.Find(r => r.Control == picHuella);
+            if (regla != null)
+                ValidarRegla(regla, mostrarAviso: false, notificarBoton: true);
+            else
+                ActualizarBotonGuardar();
         }
     }
 }

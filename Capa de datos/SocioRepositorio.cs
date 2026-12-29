@@ -18,8 +18,13 @@ namespace Control_Gym.Capa_de_datos
 
         private static string NormalizarDni(string dni) => (dni ?? string.Empty).Trim().ToUpperInvariant();
 
-        public DataTable CargarDatos() =>
-            HelperBD.EjecutarLectura("SELECT id_socio, dni_socio, nombre, apellido, CASE WHEN estado = 1 THEN 'ACTIVO' ELSE 'INACTIVO' END AS estado, telefono, fecha_nac, domicilio, email, fecha_creacion, foto FROM socios");
+        public DataTable CargarDatos()
+        {
+            new MembresiaRepositorio().DesactivarVencidosAutomaticamente();
+
+            return HelperBD.EjecutarLectura(
+                "SELECT id_socio, dni_socio, nombre, apellido, CASE WHEN estado = 1 THEN 'ACTIVO' ELSE 'INACTIVO' END AS estado, telefono, fecha_nac, domicilio, email, fecha_creacion, foto FROM socios");
+        }
 
         public DataTable ObtenerDatosSocio(int idSocio) =>
             HelperBD.EjecutarLectura("SELECT s.nombre, s.apellido, s.dni_socio, s.foto, m.cod_tipo_membresia, m.fecha_inicio, m.fecha_fin, CAST(DATEDIFF(DAY, GETDATE(), m.fecha_fin) AS INT) as diferencia FROM socios s LEFT JOIN membresias m ON s.id_socio = m.id_socio WHERE s.id_socio = @id_socio",
@@ -217,10 +222,7 @@ namespace Control_Gym.Capa_de_datos
                 }
             });
 
-            if (exito)
-            {
-                MessageBox.Show("✨ El socio ha sido activado correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
+            if (exito) MessageBox.Show("✨ El socio ha sido activado correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         public void DesactivarSocio(int id_socio, bool desactivarFinanzas, string dniEmpleado = "")

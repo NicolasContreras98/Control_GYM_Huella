@@ -1,4 +1,5 @@
 ﻿using Control_Gym.Capa_de_datos;
+using Control_Gym.CkasesAuxiliares;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -27,8 +28,10 @@ namespace Control_Gym.Capa_de_presentacion
             InitializeComponent();
 
             txtDni.Mask = string.Empty;
-            txtDni.MaxLength = 20;
+            txtDni.MaxLength = 25;
             txtDni.TextMaskFormat = MaskFormat.ExcludePromptAndLiterals;
+            txtDni.Leave += (s, e) => txtDni.FormatearDocumentoConMiles();
+            txtDni.TextChanged += (s, e) => txtDni.FormatearDocumentoConMiles();
             txtTelefono.Mask = string.Empty;
             txtTelefono.MaxLength = 20;
             txtTelefono.TextMaskFormat = MaskFormat.ExcludePromptAndLiterals;
@@ -66,7 +69,7 @@ namespace Control_Gym.Capa_de_presentacion
 
             txtDni.Leave += (s, e) =>
             {
-                string dniTexto = txtDni.Text.Trim().ToUpperInvariant();
+                string dniTexto = MetodosReutilizables.LimpiarDocumento(txtDni.Text);
                 if (modoActual == ModoOperacion.Registrando && !btnGuardarModal.Focused && dniTexto.Length >= 5)
                 {
                     VerificarYOfrecerReactivacion(dniTexto);
@@ -105,6 +108,16 @@ namespace Control_Gym.Capa_de_presentacion
                     return _socioRepositorio.EmailExisteEnOtroSocio(email, idSocioActual);
                 },
                 mensajeDuplicado: "⚠️ Este correo electrónico ya pertenece a otro socio."
+            );
+
+            _validador.RegistrarHuella(
+                picHuella,
+                tieneHuellaEnModoActual: () =>
+                {
+                    if (!UsaLectorHuella() || modoActual != ModoOperacion.Registrando)
+                        return true;
+                    return Program.HuellaTemplate != null && Program.HuellaTemplate.Length > 0;
+                }
             );
 
             ValidadorCamposModal.CrearLeyendaEnPanel(pnlModalFooter);
@@ -202,7 +215,8 @@ namespace Control_Gym.Capa_de_presentacion
 
             if (!string.IsNullOrEmpty(busqueda))
             {
-                filtros.Add($"(dni_socio LIKE '%{busqueda}%' OR nombre LIKE '%{busqueda}%' OR apellido LIKE '%{busqueda}%' OR telefono LIKE '%{busqueda}%')");
+                string busquedaSinPuntos = EscaparLikeRowFilter(MetodosReutilizables.LimpiarDocumento(txtBuscar.Text));
+                filtros.Add($"(dni_socio LIKE '%{busqueda}%' OR dni_socio LIKE '%{busquedaSinPuntos}%' OR nombre LIKE '%{busqueda}%' OR apellido LIKE '%{busqueda}%' OR telefono LIKE '%{busqueda}%')");
             }
 
             filtros.Add(estadoSel == "Inactivos" ? "estado = 'INACTIVO'" : "estado = 'ACTIVO'");
@@ -224,6 +238,14 @@ namespace Control_Gym.Capa_de_presentacion
             if (picFoto == null) return;
             Image anterior = picFoto.Image;
             picFoto.Image = nuevaImagen;
+            anterior?.Dispose();
+        }
+
+        private void LimpiarImagenHuellaSafe()
+        {
+            if (picHuella == null) return;
+            Image anterior = picHuella.Image;
+            picHuella.Image = null;
             anterior?.Dispose();
         }
 
@@ -249,6 +271,8 @@ namespace Control_Gym.Capa_de_presentacion
             PrefijosTelefonicos.SeleccionarCodigo(cmbPrefijoPais, "+54");
             dtpFechaNacimiento.Value = DateTime.Today; txtDomicilio.Clear(); txtEmail.Text = "@";
             AsignarImagenSafe(null);
+            LimpiarImagenHuellaSafe();
+            lblResultadoHuella.Text = string.Empty;
 
             ResetearArrayDeHuellas();
             Program.idSocioSeleccionado = -1;
@@ -266,6 +290,7 @@ namespace Control_Gym.Capa_de_presentacion
         {
             base.AbrirModal(modo, titulo);
             txtDni.ReadOnly = false;
+            lblResultadoHuella.Text = string.Empty;
 
             if (modo == ModoOperacion.Modificando)
                 _validador.ConfigurarModo(ModoValidacionModal.Edicion);
@@ -293,6 +318,7 @@ namespace Control_Gym.Capa_de_presentacion
 
                 txtIdSocio.Text = drv["id_socio"]?.ToString() ?? "";
                 txtDni.Text = drv["dni_socio"]?.ToString() ?? "";
+                txtDni.FormatearDocumentoConMiles();
                 txtNombre.Text = drv["nombre"]?.ToString() ?? "";
                 txtApellido.Text = drv["apellido"]?.ToString() ?? "";
                 CargarTelefonoEnControles(drv["telefono"]?.ToString() ?? "");
@@ -363,7 +389,7 @@ namespace Control_Gym.Capa_de_presentacion
 
         protected override bool ValidarCamposModal()
         {
-            string dniTexto = txtDni.Text.Trim().ToUpperInvariant();
+            string dniTexto = MetodosReutilizables.LimpiarDocumento(txtDni.Text);
             if (modoActual == ModoOperacion.Registrando && dniTexto.Length >= 5)
             {
                 if (VerificarYOfrecerReactivacion(dniTexto))
@@ -387,6 +413,21 @@ namespace Control_Gym.Capa_de_presentacion
                 return false;
             }
 
+            if (UsaLectorHuella() && modoActual == ModoOperacion.Registrando)
+            {
+                byte[] huella = GestorBiometrico.Instancia.UltimaHuellaRegistrada ?? Program.HuellaTemplate;
+                if (huella == null || huella.Length == 0)
+                {
+                    MessageBox.Show(
+                        "⚠️ En modo lector de huellas debe registrar la huella del socio antes de guardar.",
+                        "Huella Obligatoria",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    btnRegistrarHuella.Focus();
+                    return false;
+                }
+            }
+
             return true;
         }
 
@@ -402,6 +443,7 @@ namespace Control_Gym.Capa_de_presentacion
                 DataRow row = rows[0];
                 txtIdSocio.Text = row["id_socio"].ToString();
                 txtDni.Text = row["dni_socio"].ToString();
+                txtDni.FormatearDocumentoConMiles();
                 txtNombre.Text = row["nombre"].ToString();
                 txtApellido.Text = row["apellido"].ToString();
                 CargarTelefonoEnControles(row["telefono"]?.ToString() ?? "");
@@ -462,8 +504,10 @@ namespace Control_Gym.Capa_de_presentacion
 
         protected override void GuardarNueva()
         {
-            string dni = txtDni.Text.Trim().ToUpperInvariant();
-            byte[] huella = (_metodo == "Huella" || _metodo == "Lector de huellas") ? Program.HuellaTemplate : null;
+            string dni = MetodosReutilizables.LimpiarDocumento(txtDni.Text);
+            byte[] huella = UsaLectorHuella()
+                ? (GestorBiometrico.Instancia.UltimaHuellaRegistrada ?? Program.HuellaTemplate)
+                : null;
 
             _socioRepositorio.GuardarSocio(
                 dni,
@@ -477,7 +521,11 @@ namespace Control_Gym.Capa_de_presentacion
                 huella,
                 ObtenerBytesFoto());
 
+            ResetearArrayDeHuellas();
+            lblResultadoHuella.Text = string.Empty;
+
             FinalizarAccionModal(null);
+            RestaurarModoIdentificacionSiAccesoVisible();
 
             if (_formContenedor != null)
             {
@@ -489,14 +537,13 @@ namespace Control_Gym.Capa_de_presentacion
         protected override void GuardarEdicion()
         {
             int idSocio = Convert.ToInt32(txtIdSocio.Text);
-            string dni = txtDni.Text.Trim().ToUpperInvariant();
+            string dni = MetodosReutilizables.LimpiarDocumento(txtDni.Text);
             string nombreCompleto = $"{txtNombre.Text.Trim()} {txtApellido.Text.Trim()}";
 
             if (_reactivandoDesdeModal)
             {
                 InfoMembresiaSocio mem = _socioRepositorio.ObtenerUltimaMembresiaSocio(idSocio);
 
-                // Caso 4: Tiene membresía vigente -> requiere caja abierta y reactiva membresía + cuota
                 if (mem != null && mem.EstaVigentePorFecha)
                 {
                     if (SesionUsuario.IdSesionCaja <= 0)
@@ -523,12 +570,14 @@ namespace Control_Gym.Capa_de_presentacion
                     if (okDatos)
                     {
                         _socioRepositorio.ActivarSocio(idSocio, reactivarMembresiaVigente: true, idSesionCaja: SesionUsuario.IdSesionCaja, dniEmpleado: SesionUsuario.Dni);
+                        ResetearArrayDeHuellas();
+                        lblResultadoHuella.Text = string.Empty;
                         FinalizarAccionModal(null);
+                        RestaurarModoIdentificacionSiAccesoVisible();
                     }
                     return;
                 }
 
-                // Caso 3: Tiene membresía vencida -> activa al socio y advierte que debe renovar
                 bool ok = _socioRepositorio.ModificarSocio(
                     idSocio, dni, txtNombre.Text.Trim(), txtApellido.Text.Trim(), true,
                     dtpFechaNacimiento.Value, ObtenerTelefonoCompleto(), txtDomicilio.Text.Trim(),
@@ -536,18 +585,19 @@ namespace Control_Gym.Capa_de_presentacion
 
                 if (ok)
                 {
+                    ResetearArrayDeHuellas();
+                    lblResultadoHuella.Text = string.Empty;
                     FinalizarAccionModal(null);
-                    if (mem != null && !mem.EstaVigentePorFecha)
+                    RestaurarModoIdentificacionSiAccesoVisible();
+                    if (mem != null && !mem.EstaVigentePorFecha && _formContenedor != null && !string.IsNullOrWhiteSpace(dni))
                     {
-                        MessageBox.Show(
-                            $"ℹ️ El socio {nombreCompleto} fue reactivado, pero su membresía '{mem.TipoMembresia}' está VENCIDA (venció el {mem.FechaFin:dd/MM/yyyy}).\n\nRecuerde renovarla desde el módulo de Membresías.",
-                            "Renovación Pendiente", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        _formContenedor.SeleccionarBotonMembresias();
+                        _formContenedor.AbrirFormMembresiasParaRenovar(dni);
                     }
                 }
                 return;
             }
 
-            // Edición normal de un socio ya activo
             bool exito = _socioRepositorio.ModificarSocio(
                 idSocio,
                 dni,
@@ -560,7 +610,13 @@ namespace Control_Gym.Capa_de_presentacion
                 ObtenerEmailLimpio(),
                 ObtenerBytesFoto());
 
-            if (exito) FinalizarAccionModal(null);
+            if (exito)
+            {
+                ResetearArrayDeHuellas();
+                lblResultadoHuella.Text = string.Empty;
+                FinalizarAccionModal(null);
+            }
+            RestaurarModoIdentificacionSiAccesoVisible();
         }
 
         protected override void ActivarSeleccionado()
@@ -598,17 +654,21 @@ namespace Control_Gym.Capa_de_presentacion
                 return;
             }
 
-            // Caso 3: El socio tenía una membresía vencida
+            // Caso 3: El socio tenía una membresía vencida -> no se activa todavía; se abre Membresías para renovar
             if (mem != null && !mem.EstaVigentePorFecha)
             {
                 if (MessageBox.Show(
                     $"ℹ️ El socio {nombreSocio} tiene su membresía '{mem.TipoMembresia}' VENCIDA (venció el {mem.FechaFin:dd/MM/yyyy}).\n\n" +
-                    "Se activará el socio, pero deberá renovar su membresía para que pueda ingresar.\n\n¿Desea activar al socio?",
-                    "Activar Socio con Membresía Vencida", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                    "Para reactivarlo debe renovar su membresía.\n\n¿Desea abrir Membresías para renovarla ahora?",
+                    "Renovar para Reactivar Socio", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 {
-                    _socioRepositorio.ActivarSocio(idSocio, reactivarMembresiaVigente: false);
-                    CargarGrilla();
-                    MessageBox.Show("⚠️ Recuerde renovar la membresía de este socio desde el módulo de Membresías.", "Renovación Pendiente", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    string dniSocio = drv["dni_socio"]?.ToString() ?? string.Empty;
+
+                    if (_formContenedor != null && !string.IsNullOrWhiteSpace(dniSocio))
+                    {
+                        _formContenedor.SeleccionarBotonMembresias();
+                        _formContenedor.AbrirFormMembresiasParaRenovar(dniSocio);
+                    }
                 }
                 return;
             }
@@ -678,6 +738,7 @@ namespace Control_Gym.Capa_de_presentacion
                              && !string.Equals(_metodo, "Teclado numérico", StringComparison.OrdinalIgnoreCase);
 
             btnRegistrarHuella.Visible = usaHuella && modoActual == ModoOperacion.Registrando;
+            btnRegistrarHuella.Enabled = true;
             btnBorrarHuella.Visible = usaHuella && modoActual == ModoOperacion.Modificando;
             btnCancelarRegHuella.Visible = false;
             picHuella.Visible = usaHuella;
@@ -685,27 +746,38 @@ namespace Control_Gym.Capa_de_presentacion
             lblResultadoHuella.Visible = usaHuella;
         }
 
+        private bool UsaLectorHuella()
+        {
+            _metodo = Properties.Settings.Default.MetodoVerificacion;
+            if (string.IsNullOrEmpty(_metodo)) _metodo = "Lector de huellas";
+
+            return !string.Equals(_metodo, "Teclado", StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(_metodo, "Teclado numérico", StringComparison.OrdinalIgnoreCase);
+        }
+
         private void ResetearArrayDeHuellas()
         {
-            Program.RegisterCount = 0;
-            Program.REGISTER_FINGER_COUNT = 3;
-            if (Program.RegTmps != null)
-            {
-                Program.RegTmps = new byte[Program.REGISTER_FINGER_COUNT][];
-                for (int i = 0; i < Program.REGISTER_FINGER_COUNT; i++) Program.RegTmps[i] = new byte[2048];
-            }
-            Program.CapTmp = new byte[2048];
-            Program.HuellaTemplate = null;
+            GestorBiometrico.Instancia.LimpiarHuellaTemporal();
         }
 
         private void BtnRegistrarHuella_Click(object sender, EventArgs e)
         {
             try
             {
-                Program.isRegistering = (Program.idSocioSeleccionado == -1);
-                Program.isModifiying = !Program.isRegistering;
+                if (!GestorBiometrico.Instancia.AsegurarDispositivoAbierto(out string error))
+                {
+                    MessageBox.Show($"⚠️ {error}", "Lector Biométrico", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                int idSocio = int.TryParse(txtIdSocio.Text, out int id) ? id : -1;
+                bool esAlta = (modoActual == ModoOperacion.Registrando || idSocio <= 0);
+                ModoBiometrico modo = esAlta ? ModoBiometrico.Registro : ModoBiometrico.Modificacion;
+
+                GestorBiometrico.Instancia.EstablecerModo(modo, esAlta ? -1 : idSocio);
+
                 btnGuardarModal.Enabled = false;
-                btnCancelarModal.Enabled = false;
+                btnCancelarModal.Enabled = true;
                 btnRegistrarHuella.Enabled = false;
                 btnCancelarRegHuella.Visible = true;
                 btnBorrarHuella.Visible = false;
@@ -725,10 +797,9 @@ namespace Control_Gym.Capa_de_presentacion
             btnCancelarRegHuella.Visible = false;
             btnGuardarModal.Enabled = true;
             btnCancelarModal.Enabled = true;
-            AsignarImagenSafe(null);
+            LimpiarImagenHuellaSafe();
             ResetearArrayDeHuellas();
-            Program.isRegistering = false;
-            Program.isModifiying = false;
+            RestaurarModoIdentificacionSiAccesoVisible();
         }
 
         private void BtnBorrarHuella_Click(object sender, EventArgs e)
@@ -749,6 +820,31 @@ namespace Control_Gym.Capa_de_presentacion
         {
             if (sender is TextBox txt && !string.IsNullOrWhiteSpace(txt.Text))
                 txt.Text = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(txt.Text.Trim().ToLower());
+        }
+
+        public void NotificarHuellaActualizada()
+        {
+            if (this.IsDisposed || !this.IsHandleCreated) return;
+
+            if (this.InvokeRequired)
+            {
+                this.BeginInvoke(new Action(NotificarHuellaActualizada));
+                return;
+            }
+
+            _validador.NotificarCambioHuella(picHuella);
+            btnGuardarModal.Enabled = true;
+            btnCancelarModal.Enabled = true;
+        }
+
+        private void RestaurarModoIdentificacionSiAccesoVisible()
+        {
+            var frmAcceso = Application.OpenForms.OfType<FrmAcceso>().FirstOrDefault();
+            bool accesoVisible = frmAcceso != null && !frmAcceso.IsDisposed && frmAcceso.Visible;
+
+            GestorBiometrico.Instancia.EstablecerModo(
+                accesoVisible ? ModoBiometrico.Verificacion : ModoBiometrico.Inactivo,
+                -1);
         }
     }
 }
