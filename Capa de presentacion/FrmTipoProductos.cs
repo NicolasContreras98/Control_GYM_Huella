@@ -99,6 +99,7 @@ namespace Control_Gym.Capa_de_presentacion
             EstadoActivoSeleccionado = true;
 
             base.InicializarFormulario();
+            ConfigurarBotonVolver(true);
             CambiarFechaOculta(DateTime.Today, TipoFiltroFecha.Todos);
         }
 

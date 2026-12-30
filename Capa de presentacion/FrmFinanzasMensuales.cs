@@ -15,6 +15,7 @@ namespace Control_Gym.Capa_de_presentacion
         private readonly CultureInfo _culturaAR = new CultureInfo("es-AR");
 
         private Panel _pnlLeyendaModal;
+        private TableLayoutPanel _tlpModal;
         private bool _cargando = false;
         private bool _estilizandoBotones = false;
         private bool _seleccionActivaEnGrilla = false;
@@ -27,6 +28,8 @@ namespace Control_Gym.Capa_de_presentacion
             "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
         };
 
+        private FlowLayoutPanel _flpAccionesBarra;
+
         public FrmFinanzasMensuales()
         {
             InitializeComponent();
@@ -34,6 +37,7 @@ namespace Control_Gym.Capa_de_presentacion
             InicializarCombosMes();
             EstablecerMesActual(recargar: false);
             ConfigurarValidacionModal();
+            ConstruirLayoutModal();
 
             btnNuevoIngresoExt.Tag = "Exito";
             btnNuevoGastoExt.Tag = "Peligro";
@@ -68,14 +72,141 @@ namespace Control_Gym.Capa_de_presentacion
 
             _pnlLeyendaModal = new Panel
             {
-                Location = new Point(20, 254),
-                Size = new Size(418, 44),
+                Height = 46,
                 BackColor = TemaManager.FondoElemento
             };
+            _pnlLeyendaModal.Resize += (s, e) => _pnlLeyendaModal.Invalidate();
             _pnlLeyendaModal.Paint += PnlLeyendaModal_Paint;
-            pnlModal.Controls.Add(_pnlLeyendaModal);
 
             _validador.VincularBotonGuardar(btnGuardarModal);
+        }
+
+        // Reubica los controles del diseñador en una grilla. No hay coordenadas fijas:
+        // cada fila toma el alto de su contenido y cada columna se estira con el modal.
+        private void ConstruirLayoutModal()
+        {
+            pnlModal.SuspendLayout();
+
+            _tlpModal = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.Transparent,
+                Padding = new Padding(22, 18, 22, 20),
+                ColumnCount = 2,
+                RowCount = 9
+            };
+            _tlpModal.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40F));
+            _tlpModal.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60F));
+
+            _tlpModal.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F)); // Título
+            _tlpModal.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F)); // Etiqueta categoría
+            _tlpModal.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F)); // Combo categoría
+            _tlpModal.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F)); // Etiqueta concepto
+            _tlpModal.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F)); // Texto concepto
+            _tlpModal.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F)); // Etiquetas monto/período
+            _tlpModal.RowStyles.Add(new RowStyle(SizeType.Absolute, 46F)); // Monto + mes/año
+            _tlpModal.RowStyles.Add(new RowStyle(SizeType.Absolute, 62F)); // Leyenda
+            _tlpModal.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F)); // Botones
+
+            AgregarAlModal(lblTituloModal, 0, 0, 2, new Padding(0, 0, 0, 6));
+            AgregarAlModal(lblCategoriaModal, 0, 1, 2, new Padding(0, 0, 0, 2));
+            AgregarAlModal(cmbCategoriaModal, 0, 2, 2, new Padding(0, 0, 0, 8));
+            AgregarAlModal(lblConceptoModal, 0, 3, 2, new Padding(0, 0, 0, 2));
+            AgregarAlModal(txtConceptoModal, 0, 4, 2, new Padding(0, 0, 0, 8));
+            AgregarAlModal(lblMontoModal, 0, 5, 1, new Padding(0, 0, 12, 2));
+            AgregarAlModal(lblPeriodoModal, 1, 5, 1, new Padding(0, 0, 0, 2));
+
+            txtMontoModal.Dock = DockStyle.Fill;
+            txtMontoModal.Margin = new Padding(0, 2, 12, 8);
+            _tlpModal.Controls.Add(txtMontoModal, 0, 6);
+
+            var tlpPeriodo = CrearFila(36, new ColumnStyle(SizeType.Percent, 100F), new ColumnStyle(SizeType.Absolute, 110F));
+            cmbMesModal.Dock = DockStyle.Fill;
+            nudAnioModal.Dock = DockStyle.Fill;
+            cmbMesModal.Margin = new Padding(0, 0, 10, 0);
+            nudAnioModal.Margin = Padding.Empty;
+            tlpPeriodo.Controls.Add(cmbMesModal, 0, 0);
+            tlpPeriodo.Controls.Add(nudAnioModal, 1, 0);
+            tlpPeriodo.Margin = new Padding(0, 2, 0, 8);
+            _tlpModal.Controls.Add(tlpPeriodo, 1, 6);
+
+            _pnlLeyendaModal.Dock = DockStyle.Fill;
+            _pnlLeyendaModal.Margin = new Padding(0, 4, 0, 10);
+            _tlpModal.Controls.Add(_pnlLeyendaModal, 0, 7);
+            _tlpModal.SetColumnSpan(_pnlLeyendaModal, 2);
+
+            var tlpBotones = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.Transparent,
+                ColumnCount = 2,
+                RowCount = 1,
+                Margin = Padding.Empty,
+                Padding = Padding.Empty
+            };
+            tlpBotones.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 72F));
+            tlpBotones.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 28F));
+            tlpBotones.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            btnGuardarModal.Visible = true;
+            btnCancelarModal.Visible = true;
+            btnGuardarModal.Dock = DockStyle.Fill;
+            btnCancelarModal.Dock = DockStyle.Fill;
+            btnGuardarModal.Margin = new Padding(0, 0, 12, 0);
+            btnCancelarModal.Margin = Padding.Empty;
+
+            tlpBotones.Controls.Add(btnGuardarModal, 0, 0);
+            tlpBotones.Controls.Add(btnCancelarModal, 1, 0);
+
+            _tlpModal.Controls.Add(tlpBotones, 0, 8);
+            _tlpModal.SetColumnSpan(tlpBotones, 2);
+
+            pnlModal.Controls.Add(_tlpModal);
+            pnlModal.ResumeLayout(true);
+        }
+
+        private static TableLayoutPanel CrearFila(int alto, params ColumnStyle[] columnas)
+        {
+            var fila = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                Height = alto,
+                BackColor = Color.Transparent,
+                ColumnCount = columnas.Length,
+                RowCount = 1
+            };
+            foreach (ColumnStyle columna in columnas) fila.ColumnStyles.Add(columna);
+            fila.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            return fila;
+        }
+
+        private void AgregarAlModal(Control control, int columna, int fila, int columnas, Padding margen)
+        {
+            if (control is Label etiqueta)
+            {
+                etiqueta.AutoSize = false;
+                etiqueta.Dock = DockStyle.Fill;
+                etiqueta.TextAlign = ContentAlignment.MiddleLeft;
+            }
+            else
+            {
+                control.Dock = DockStyle.Fill;
+            }
+            control.Margin = margen;
+            _tlpModal.Controls.Add(control, columna, fila);
+            _tlpModal.SetColumnSpan(control, columnas);
+        }
+
+        private void AjustarTamanoModal()
+        {
+            int disponible = this.ClientSize.Width > 0 ? this.ClientSize.Width : 1280;
+            int ancho = Math.Max(600, Math.Min(860, (int)(disponible * 0.68)));
+            int borde = pnlModal.Width - pnlModal.ClientSize.Width;
+            int alto = 38 + 24 + 44 + 24 + 44 + 24 + 46 + 62 + 52 + 18 + 20 + borde + 8;
+
+            pnlModal.AutoScroll = false;
+            pnlModal.Size = new Size(ancho, alto);
+            pnlModal.PerformLayout();
         }
 
         private void PnlLeyendaModal_Paint(object sender, PaintEventArgs e)
@@ -99,37 +230,35 @@ namespace Control_Gym.Capa_de_presentacion
             Color colorVerde = esOscuro ? Color.FromArgb(34, 197, 94) : Color.FromArgb(22, 163, 74);
             Color colorTexto = TemaManager.TextoPrincipal;
 
-            using (Font fuente = new Font("Segoe UI", 8.5F, FontStyle.Bold))
-            {
-                TextFormatFlags flags = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
-                Size tamRojo = TextRenderer.MeasureText(e.Graphics, textoRojo, fuente, Size.Empty, flags);
-                Size tamSep = TextRenderer.MeasureText(e.Graphics, separador, fuente, Size.Empty, flags);
-                Size tamVerde = TextRenderer.MeasureText(e.Graphics, textoVerde, fuente, Size.Empty, flags);
+            Font fuente = TemaManager.ObtenerFuenteEscalada(_pnlLeyendaModal, -0.5f, FontStyle.Bold);
+            TextFormatFlags flags = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
+            Size tamRojo = TextRenderer.MeasureText(e.Graphics, textoRojo, fuente, Size.Empty, flags);
+            Size tamSep = TextRenderer.MeasureText(e.Graphics, separador, fuente, Size.Empty, flags);
+            Size tamVerde = TextRenderer.MeasureText(e.Graphics, textoVerde, fuente, Size.Empty, flags);
 
-                int anchoTotal = diametroBolita + gapBolitaTexto + tamRojo.Width + tamSep.Width +
-                                 diametroBolita + gapBolitaTexto + tamVerde.Width;
+            int anchoTotal = diametroBolita + gapBolitaTexto + tamRojo.Width + tamSep.Width +
+                             diametroBolita + gapBolitaTexto + tamVerde.Width;
 
-                int x = Math.Max(8, (_pnlLeyendaModal.Width - anchoTotal) / 2);
-                int yCentro = _pnlLeyendaModal.Height / 2;
-                int yBolita = yCentro - (diametroBolita / 2);
-                int yTexto = yCentro - (tamRojo.Height / 2);
+            int x = Math.Max(8, (_pnlLeyendaModal.Width - anchoTotal) / 2);
+            int yCentro = _pnlLeyendaModal.Height / 2;
+            int yBolita = yCentro - (diametroBolita / 2);
+            int yTexto = yCentro - (tamRojo.Height / 2);
 
-                using (SolidBrush brRojo = new SolidBrush(colorRojo))
-                    e.Graphics.FillEllipse(brRojo, x, yBolita, diametroBolita, diametroBolita);
-                x += diametroBolita + gapBolitaTexto;
+            using (SolidBrush brRojo = new SolidBrush(colorRojo))
+                e.Graphics.FillEllipse(brRojo, x, yBolita, diametroBolita, diametroBolita);
+            x += diametroBolita + gapBolitaTexto;
 
-                TextRenderer.DrawText(e.Graphics, textoRojo, fuente, new Point(x, yTexto), colorTexto, flags);
-                x += tamRojo.Width;
+            TextRenderer.DrawText(e.Graphics, textoRojo, fuente, new Point(x, yTexto), colorTexto, flags);
+            x += tamRojo.Width;
 
-                TextRenderer.DrawText(e.Graphics, separador, fuente, new Point(x, yTexto), TemaManager.TextoSecundario, flags);
-                x += tamSep.Width;
+            TextRenderer.DrawText(e.Graphics, separador, fuente, new Point(x, yTexto), TemaManager.TextoSecundario, flags);
+            x += tamSep.Width;
 
-                using (SolidBrush brVerde = new SolidBrush(colorVerde))
-                    e.Graphics.FillEllipse(brVerde, x, yBolita, diametroBolita, diametroBolita);
-                x += diametroBolita + gapBolitaTexto;
+            using (SolidBrush brVerde = new SolidBrush(colorVerde))
+                e.Graphics.FillEllipse(brVerde, x, yBolita, diametroBolita, diametroBolita);
+            x += diametroBolita + gapBolitaTexto;
 
-                TextRenderer.DrawText(e.Graphics, textoVerde, fuente, new Point(x, yTexto), colorTexto, flags);
-            }
+            TextRenderer.DrawText(e.Graphics, textoVerde, fuente, new Point(x, yTexto), colorTexto, flags);
         }
 
         public void InicializarFormulario()
@@ -186,6 +315,7 @@ namespace Control_Gym.Capa_de_presentacion
                 _pnlLeyendaModal.Invalidate();
             }
 
+            AjustarLayoutAdaptativo();
             TemaManager.AplicarTemaDataGridView(dgvMovimientosExternos);
         }
 
@@ -342,6 +472,7 @@ namespace Control_Gym.Capa_de_presentacion
                     $"Gastos Totales: - {FormatearMoneda(gastosGlobales)}   ({diagnostico})";
                 lblNetoGlobal.Text = $"BALANCE FINAL: {FormatearMonedaConSigno(balanceGlobal)}";
                 lblNetoGlobal.ForeColor = balanceGlobal > 0 ? verde : (balanceGlobal < 0 ? rojo : azul);
+                AjustarTarjetas();
             }
             catch (Exception ex)
             {
@@ -426,7 +557,11 @@ namespace Control_Gym.Capa_de_presentacion
             _validador.ConfigurarModo(idEditar == 0 ? ModoValidacionModal.Creacion : ModoValidacionModal.Edicion);
             _pnlLeyendaModal?.Invalidate();
 
-            OverlayHelper.MostrarPanelConOverlay(this, pnlModal, txtConceptoModal);
+            AjustarTamanoModal();
+            pnlModal.MinimumSize = pnlModal.Size;
+            _tlpModal.PerformLayout();
+            OverlayHelper.MostrarPanelConOverlay(this, pnlModal, txtConceptoModal, usarTamanoPreferido: false);
+
             LimpiarSeleccionGrilla();
         }
 
@@ -450,6 +585,7 @@ namespace Control_Gym.Capa_de_presentacion
 
         private void FrmFinanzasMensuales_SizeChanged(object sender, EventArgs e)
         {
+            AjustarLayoutAdaptativo();
             if (pnlModal.Visible) CentrarModal();
         }
 
@@ -617,6 +753,158 @@ namespace Control_Gym.Capa_de_presentacion
                 },
                 true, "$"
             );
+        }
+
+        private void AjustarLayoutAdaptativo()
+        {
+            if (tlpPrincipal == null || tlpBarraSuperior == null) return;
+
+            int ancho = this.ClientSize.Width > 0 ? this.ClientSize.Width : 1280;
+            bool esPantallaChica = ancho < 1060;
+            bool esMuyChica = ancho < 860;
+
+            tlpPrincipal.Padding = esMuyChica ? new Padding(8) : new Padding(14);
+
+            if (tlpPrincipal.RowStyles.Count >= 3)
+            {
+                tlpPrincipal.RowStyles[0].SizeType = SizeType.Absolute;
+                tlpPrincipal.RowStyles[0].Height = esPantallaChica ? 98F : 64F;
+
+                tlpPrincipal.RowStyles[1].SizeType = SizeType.Absolute;
+                tlpPrincipal.RowStyles[1].Height = esPantallaChica ? 166F : 164F;
+            }
+
+            tlpBarraSuperior.SuspendLayout();
+            tlpBarraSuperior.Controls.Clear();
+            tlpBarraSuperior.RowStyles.Clear();
+            tlpBarraSuperior.ColumnStyles.Clear();
+
+            cmbMes.Dock = DockStyle.None;
+            cmbMes.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            cmbMes.Margin = new Padding(2, 4, 6, 4);
+
+            if (esPantallaChica)
+            {
+                tlpBarraSuperior.RowCount = 2;
+                tlpBarraSuperior.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
+                tlpBarraSuperior.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
+
+                tlpBarraSuperior.ColumnCount = 4;
+                tlpBarraSuperior.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 96F));
+                tlpBarraSuperior.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+                tlpBarraSuperior.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 76F));
+                tlpBarraSuperior.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 104F));
+
+                cmbMes.MaximumSize = new Size(220, 32);
+
+                tlpBarraSuperior.Controls.Add(lblPeriodo, 0, 0);
+                tlpBarraSuperior.Controls.Add(cmbMes, 1, 0);
+                tlpBarraSuperior.Controls.Add(nudAnio, 2, 0);
+                tlpBarraSuperior.Controls.Add(btnMesActual, 3, 0);
+
+                if (_flpAccionesBarra == null || _flpAccionesBarra.IsDisposed)
+                {
+                    _flpAccionesBarra = new FlowLayoutPanel
+                    {
+                        Dock = DockStyle.Fill,
+                        FlowDirection = FlowDirection.RightToLeft,
+                        WrapContents = false,
+                        AutoScroll = true,
+                        Margin = new Padding(0, 2, 0, 0),
+                        BackColor = Color.Transparent
+                    };
+                }
+
+                _flpAccionesBarra.SuspendLayout();
+                _flpAccionesBarra.Controls.Clear();
+
+                int anchoBtn = esMuyChica ? 128 : 154;
+                foreach (Button b in new[] { btnNuevoGastoExt, btnNuevoIngresoExt, btnCopiarAnterior })
+                {
+                    b.Dock = DockStyle.None;
+                    b.Size = new Size(anchoBtn, 32);
+                    b.Margin = new Padding(4, 2, 0, 2);
+                    _flpAccionesBarra.Controls.Add(b);
+                }
+
+                _flpAccionesBarra.ResumeLayout(true);
+                tlpBarraSuperior.Controls.Add(_flpAccionesBarra, 0, 1);
+                tlpBarraSuperior.SetColumnSpan(_flpAccionesBarra, 4);
+            }
+            else
+            {
+                cmbMes.MaximumSize = new Size(150, 32);
+
+                tlpBarraSuperior.RowCount = 1;
+                tlpBarraSuperior.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+                tlpBarraSuperior.ColumnCount = 8;
+                tlpBarraSuperior.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 106F));
+                tlpBarraSuperior.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 134F));
+                tlpBarraSuperior.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 78F));
+                tlpBarraSuperior.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 100F));
+                tlpBarraSuperior.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+                tlpBarraSuperior.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 158F));
+                tlpBarraSuperior.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 168F));
+                tlpBarraSuperior.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 168F));
+
+                foreach (Button b in new[] { btnCopiarAnterior, btnNuevoIngresoExt, btnNuevoGastoExt })
+                {
+                    b.Dock = DockStyle.Fill;
+                    b.Margin = new Padding(3);
+                }
+
+                tlpBarraSuperior.Controls.Add(lblPeriodo, 0, 0);
+                tlpBarraSuperior.Controls.Add(cmbMes, 1, 0);
+                tlpBarraSuperior.Controls.Add(nudAnio, 2, 0);
+                tlpBarraSuperior.Controls.Add(btnMesActual, 3, 0);
+                tlpBarraSuperior.Controls.Add(btnCopiarAnterior, 5, 0);
+                tlpBarraSuperior.Controls.Add(btnNuevoIngresoExt, 6, 0);
+                tlpBarraSuperior.Controls.Add(btnNuevoGastoExt, 7, 0);
+            }
+
+            tlpBarraSuperior.ResumeLayout(true);
+
+            if (tlpCabeceraGrilla != null && tlpCabeceraGrilla.ColumnStyles.Count >= 3)
+            {
+                int anchoBtnGrilla = esMuyChica ? 96 : 125;
+                tlpCabeceraGrilla.ColumnStyles[1].Width = anchoBtnGrilla;
+                tlpCabeceraGrilla.ColumnStyles[2].Width = anchoBtnGrilla;
+            }
+
+            float deltaNeto = esMuyChica ? 1.5f : 3.5f;
+            lblNetoSistema.Font = TemaManager.ObtenerFuenteEscalada(lblNetoSistema, deltaNeto, FontStyle.Bold);
+            lblNetoExterno.Font = TemaManager.ObtenerFuenteEscalada(lblNetoExterno, deltaNeto, FontStyle.Bold);
+            lblNetoGlobal.Font = TemaManager.ObtenerFuenteEscalada(lblNetoGlobal, deltaNeto, FontStyle.Bold);
+
+            AjustarTarjetas();
+        }
+
+        // Alto de las tarjetas según el texto real, para que el detalle no se corte.
+        private void AjustarTarjetas()
+        {
+            int anchoVista = this.ClientSize.Width - tlpPrincipal.Padding.Horizontal;
+            if (anchoVista <= 0) return;
+
+            int anchoTexto = Math.Max(150, anchoVista / 3 - 30);
+            Label[] titulos = { lblTituloSistema, lblTituloExterno, lblTituloGlobal };
+            Label[] detalles = { lblDetalleSistema, lblDetalleExterno, lblDetalleGlobal };
+
+            int altoTitulo = 0, altoDetalle = 0;
+            foreach (Label titulo in titulos)
+                altoTitulo = Math.Max(altoTitulo, titulo.Font.Height + 8);
+            foreach (Label detalle in detalles)
+            {
+                Size medida = TextRenderer.MeasureText(detalle.Text, detalle.Font,
+                    new Size(anchoTexto, int.MaxValue), TextFormatFlags.WordBreak);
+                altoDetalle = Math.Max(altoDetalle, medida.Height + 8);
+            }
+
+            foreach (Label titulo in titulos) titulo.Height = altoTitulo;
+            foreach (Label detalle in detalles) detalle.Height = altoDetalle;
+
+            // 16 padding + 2 borde + 10 margen inferior + 8 de aire
+            tlpPrincipal.RowStyles[1].Height = altoTitulo + altoDetalle + lblNetoGlobal.Font.Height + 36;
         }
     }
 }

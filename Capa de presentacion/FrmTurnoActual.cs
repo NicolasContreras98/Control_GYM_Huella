@@ -1,9 +1,10 @@
-﻿using System;
+﻿using Control_Gym.Capa_de_datos;
+using Control_Gym.ClasesAuxiliares;
+using System;
 using System.Data;
 using System.Drawing;
 using System.Globalization;
 using System.Windows.Forms;
-using Control_Gym.Capa_de_datos;
 
 namespace Control_Gym.Capa_de_presentacion
 {
@@ -33,6 +34,8 @@ namespace Control_Gym.Capa_de_presentacion
             {
                 if (pnlMovimiento.Visible) CentrarPanelMovimiento();
             };
+
+            ConfigurarLayoutAdaptativoTurno();
         }
 
         /* ===================================================== */
@@ -78,7 +81,6 @@ namespace Control_Gym.Capa_de_presentacion
             bool esOscuro = TemaManager.EsModoOscuro;
 
             lblMontoInicialValor.ForeColor = textoSuperficie;
-
             lblIngresoCuotasValor.ForeColor = esOscuro ? Color.FromArgb(74, 222, 128) : Color.DarkGreen;
             lblIngresoVentasValor.ForeColor = esOscuro ? Color.FromArgb(74, 222, 128) : Color.DarkGreen;
             lblIngresoExtras.ForeColor = esOscuro ? Color.FromArgb(74, 222, 128) : Color.DarkGreen;
@@ -109,6 +111,9 @@ namespace Control_Gym.Capa_de_presentacion
             btnCierreCaja.ForeColor = Color.White;
 
             TemaManager.AplicarTemaDataGridView(dgvMovimientosTurno);
+            CompatibilidadUI.SanitizarControlesRecursivo(this);
+
+            AjustarLayoutAdaptativoTurno();
         }
 
         private void HabilitarAcciones(bool habilitar)
@@ -138,10 +143,10 @@ namespace Control_Gym.Capa_de_presentacion
                         ? Convert.ToDateTime(rowCaja["fecha_apertura"])
                         : DateTime.Now;
 
-                    lblEmpleado.Text = $"👤 Perfil: {nombreEmpleado}";
-                    lblApertura.Text = $"📅 Apertura: {fechaApertura:dd/MM/yyyy hh:mm tt}";
+                    lblEmpleado.SetTextoSanitizado($"👤 Perfil: {nombreEmpleado}");
+                    lblApertura.SetTextoSanitizado($"📅 Apertura: {fechaApertura:dd/MM/yyyy hh:mm tt}");
 
-                    lblEstado.Text = $"🟢 Estado: CAJA ABIERTA (ID: #{idCajaActiva})";
+                    lblEstado.SetTextoSanitizado($"🟢 Estado: CAJA ABIERTA (ID: #{idCajaActiva})");
                     lblEstado.ForeColor = esOscuro ? Color.FromArgb(74, 222, 128) : Color.DarkGreen;
 
                     long montoInicial = rowCaja["monto_inicial"] != DBNull.Value ? Convert.ToInt64(rowCaja["monto_inicial"]) : 0L;
@@ -214,9 +219,9 @@ namespace Control_Gym.Capa_de_presentacion
                     idCajaActiva = 0;
                     efectivoEsperadoActual = 0L;
 
-                    lblEmpleado.Text = "👤 Perfil: Sin turno activo";
-                    lblApertura.Text = "📅 Apertura: --/--/----";
-                    lblEstado.Text = "🔴 Estado: CAJA CERRADA";
+                    lblEmpleado.SetTextoSanitizado("👤 Perfil: Sin turno activo");
+                    lblApertura.SetTextoSanitizado("📅 Apertura: --/--/----");
+                    lblEstado.SetTextoSanitizado("🔴 Estado: CAJA CERRADA");
                     lblEstado.ForeColor = esOscuro ? Color.FromArgb(248, 113, 113) : Color.DarkRed;
 
                     lblMontoInicialValor.Text = "$ 0";
@@ -304,17 +309,17 @@ namespace Control_Gym.Capa_de_presentacion
 
             if (!esGasto)
             {
-                lblTituloMovimiento.Text = "➕ Registrar Ingreso Extra";
+                lblTituloMovimiento.SetTextoSanitizado("➕ Registrar Ingreso Extra");
                 lblTituloMovimiento.ForeColor = esOscuro ? Color.FromArgb(74, 222, 128) : Color.DarkGreen;
                 btnGuardarMovimiento.BackColor = Color.FromArgb(22, 163, 74);
-                btnGuardarMovimiento.Text = "✅ REGISTRAR INGRESO";
+                btnGuardarMovimiento.SetTextoSanitizado("✅ REGISTRAR INGRESO");
             }
             else
             {
-                lblTituloMovimiento.Text = "➖ Registrar Gasto";
+                lblTituloMovimiento.SetTextoSanitizado("➖ Registrar Gasto");
                 lblTituloMovimiento.ForeColor = esOscuro ? Color.FromArgb(248, 113, 113) : Color.DarkRed;
                 btnGuardarMovimiento.BackColor = Color.FromArgb(220, 38, 38);
-                btnGuardarMovimiento.Text = "📉 REGISTRAR GASTO";
+                btnGuardarMovimiento.SetTextoSanitizado("📉 REGISTRAR GASTO");
             }
 
             txtMontoMovimiento.AplicarColorPorTipo(esGasto);
@@ -454,5 +459,159 @@ namespace Control_Gym.Capa_de_presentacion
         private void BtnCancelarMovimiento_Click(object sender, EventArgs e) => CerrarPanelMovimiento();
         private void BtnGuardarMovimiento_Click(object sender, EventArgs e) => GuardarMovimiento();
         private void BtnCierreCaja_Click(object sender, EventArgs e) => RealizarCierreCaja();
+
+        private bool _ajustandoLayoutTurno;
+
+        private void ConfigurarLayoutAdaptativoTurno()
+        {
+            this.SizeChanged -= FrmTurnoActual_SizeChangedAdaptativo;
+            this.SizeChanged += FrmTurnoActual_SizeChangedAdaptativo;
+            AjustarLayoutAdaptativoTurno();
+        }
+
+        private void FrmTurnoActual_SizeChangedAdaptativo(object sender, EventArgs e)
+        {
+            if (this.WindowState == FormWindowState.Minimized) return;
+            AjustarLayoutAdaptativoTurno();
+            if (pnlMovimiento.Visible) CentrarPanelMovimiento();
+        }
+
+        private void AjustarLayoutAdaptativoTurno()
+        {
+            if (_ajustandoLayoutTurno || this.IsDisposed || this.ClientSize.Width <= 0) return;
+
+            _ajustandoLayoutTurno = true;
+            try
+            {
+                int w = this.ClientSize.Width;
+                bool compacto = w < 1050 || this.ClientSize.Height < 650;
+
+                // 1) Banner: en ancho chico apilamos/compactamos para evitar solapamientos
+                panelBanner.SuspendLayout();
+                if (w < 860)
+                {
+                    panelBanner.Height = 76;
+                    lblEmpleado.Location = new Point(12, 8);
+                    lblApertura.Location = new Point(12, 40);
+                    lblEstado.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+                    lblEstado.Location = new Point(Math.Max(12, panelBanner.ClientSize.Width - lblEstado.Width - 12), 8);
+                }
+                else
+                {
+                    panelBanner.Height = compacto ? 48 : 55;
+                    lblEmpleado.Location = new Point(16, 12);
+                    lblApertura.Location = new Point(Math.Max(lblEmpleado.Right + 16, (panelBanner.ClientSize.Width - lblApertura.Width) / 2), 12);
+                    lblEstado.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+                    lblEstado.Location = new Point(Math.Max(12, panelBanner.ClientSize.Width - lblEstado.Width - 16), 12);
+                }
+                panelBanner.ResumeLayout(true);
+
+                // 2) Tarjetas: 1x6 en pantallas amplias, 2x3 en netbooks
+                tlpTarjetas.SuspendLayout();
+                tlpTarjetas.Controls.Clear();
+                if (w < 1020)
+                {
+                    tlpTarjetas.ColumnCount = 3;
+                    tlpTarjetas.RowCount = 2;
+                    tlpTarjetas.ColumnStyles.Clear();
+                    for (int i = 0; i < 3; i++)
+                        tlpTarjetas.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.3333F));
+                    tlpTarjetas.RowStyles.Clear();
+                    tlpTarjetas.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+                    tlpTarjetas.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+                    tlpTarjetas.Height = compacto ? 156 : 176;
+
+                    tlpTarjetas.Controls.Add(gbMontoInicial, 0, 0);
+                    tlpTarjetas.Controls.Add(gbIngresoCuotas, 1, 0);
+                    tlpTarjetas.Controls.Add(gbIngresoVentas, 2, 0);
+                    tlpTarjetas.Controls.Add(gbIngresoExtras, 0, 1);
+                    tlpTarjetas.Controls.Add(gbEgresos, 1, 1);
+                    tlpTarjetas.Controls.Add(gbEfectivoEsperado, 2, 1);
+                }
+                else
+                {
+                    tlpTarjetas.ColumnCount = 6;
+                    tlpTarjetas.RowCount = 1;
+                    tlpTarjetas.ColumnStyles.Clear();
+                    for (int i = 0; i < 6; i++)
+                        tlpTarjetas.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 16.6667F));
+                    tlpTarjetas.RowStyles.Clear();
+                    tlpTarjetas.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+                    tlpTarjetas.Height = compacto ? 98 : 117;
+
+                    tlpTarjetas.Controls.Add(gbMontoInicial, 0, 0);
+                    tlpTarjetas.Controls.Add(gbIngresoCuotas, 1, 0);
+                    tlpTarjetas.Controls.Add(gbIngresoVentas, 2, 0);
+                    tlpTarjetas.Controls.Add(gbIngresoExtras, 3, 0);
+                    tlpTarjetas.Controls.Add(gbEgresos, 4, 0);
+                    tlpTarjetas.Controls.Add(gbEfectivoEsperado, 5, 0);
+                }
+                tlpTarjetas.ResumeLayout(true);
+
+                float deltaValor = w < 900 ? -2f : (compacto ? -1f : 0f);
+                foreach (Label lblValor in new[]
+                {
+                    lblMontoInicialValor, lblIngresoCuotasValor, lblIngresoVentasValor,
+                    lblIngresoExtras, lblEgresosValor, lblEfectivoEsperadoValor
+                })
+                {
+                    lblValor.Font = TemaManager.ObtenerFuenteEscalada(lblValor, deltaValor, FontStyle.Bold);
+                }
+
+                // 3) Acciones: repartir ancho sin solaparse ni cortar "CIERRE DE CAJA"
+                panelAcciones.SuspendLayout();
+                int gap = 8;
+                int altoBtn = compacto ? 40 : 47;
+                int yBtn = 8;
+                panelAcciones.Height = altoBtn + 16;
+
+                if (w < 780)
+                {
+                    int anchoCada = Math.Max(120, (panelAcciones.ClientSize.Width - gap * 4) / 3);
+                    btnRegistrarIngreso.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+                    btnRegistrarEgreso.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+                    btnCierreCaja.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+
+                    btnRegistrarIngreso.SetBounds(gap, yBtn, anchoCada, altoBtn);
+                    btnRegistrarEgreso.SetBounds(btnRegistrarIngreso.Right + gap, yBtn, anchoCada, altoBtn);
+                    btnCierreCaja.SetBounds(btnRegistrarEgreso.Right + gap, yBtn, Math.Max(120, panelAcciones.ClientSize.Width - btnRegistrarEgreso.Right - gap * 2), altoBtn);
+
+                    btnRegistrarIngreso.Text = "+ Ingreso";
+                    btnRegistrarEgreso.Text = "- Gasto";
+                    btnCierreCaja.Text = "Cierre de Caja";
+                }
+                else
+                {
+                    int anchoCierre = Math.Min(300, Math.Max(190, panelAcciones.ClientSize.Width / 4));
+                    int resto = Math.Max(220, panelAcciones.ClientSize.Width - anchoCierre - gap * 4);
+                    int anchoAccion = resto / 2;
+
+                    btnRegistrarIngreso.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+                    btnRegistrarEgreso.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+                    btnCierreCaja.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+
+                    btnRegistrarIngreso.SetBounds(gap, yBtn, anchoAccion, altoBtn);
+                    btnRegistrarEgreso.SetBounds(btnRegistrarIngreso.Right + gap, yBtn, anchoAccion, altoBtn);
+                    btnCierreCaja.SetBounds(panelAcciones.ClientSize.Width - anchoCierre - gap, yBtn, anchoCierre, altoBtn);
+
+                    btnRegistrarIngreso.Text = "+ Registrar Ingreso Extra";
+                    btnRegistrarEgreso.Text = "- Registrar Gasto";
+                    btnCierreCaja.Text = "REALIZAR CIERRE DE CAJA";
+                }
+                panelAcciones.ResumeLayout(true);
+
+                // 4) Grilla: mínimos legibles para no aplastar columnas
+                colHora.MinimumWidth = 65;
+                colTipo.MinimumWidth = 75;
+                colConcepto.MinimumWidth = 140;
+                colMedioPago.MinimumWidth = 90;
+                colMonto.MinimumWidth = 90;
+                colUsuario.MinimumWidth = 85;
+            }
+            finally
+            {
+                _ajustandoLayoutTurno = false;
+            }
+        }
     }
 }

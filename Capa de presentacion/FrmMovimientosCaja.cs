@@ -11,8 +11,6 @@ namespace Control_Gym.Capa_de_presentacion
     {
         private readonly MovimientoCajaRepositorio _movimientoRepo = new MovimientoCajaRepositorio();
         private DataView _dvMovimientos;
-        private Font _fuenteNegritaGrilla;
-
         public FrmMovimientosCaja()
         {
             InitializeComponent();
@@ -119,16 +117,6 @@ namespace Control_Gym.Capa_de_presentacion
             _dvMovimientos.RowFilter = string.Join(" AND ", filtros);
         }
 
-        private Font ObtenerFuenteNegrita()
-        {
-            if (_fuenteNegritaGrilla == null || _fuenteNegritaGrilla.FontFamily.Name != dgvGrilla.Font.FontFamily.Name || _fuenteNegritaGrilla.Size != dgvGrilla.Font.Size)
-            {
-                _fuenteNegritaGrilla?.Dispose();
-                _fuenteNegritaGrilla = new Font(dgvGrilla.Font, FontStyle.Bold);
-            }
-            return _fuenteNegritaGrilla;
-        }
-
         private void DgvGrilla_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
@@ -151,12 +139,12 @@ namespace Control_Gym.Capa_de_presentacion
                 if (valor.Equals("Ingreso", StringComparison.OrdinalIgnoreCase))
                 {
                     e.CellStyle.ForeColor = TemaManager.EsModoOscuro ? Color.FromArgb(74, 222, 128) : Color.DarkGreen;
-                    e.CellStyle.Font = ObtenerFuenteNegrita();
+                    e.CellStyle.Font = TemaManager.ObtenerFuenteEscalada(dgvGrilla, 0f, FontStyle.Bold);
                 }
                 else if (valor.Equals("Egreso", StringComparison.OrdinalIgnoreCase) || valor.Equals("Gasto", StringComparison.OrdinalIgnoreCase))
                 {
                     e.CellStyle.ForeColor = TemaManager.EsModoOscuro ? Color.FromArgb(248, 113, 113) : Color.DarkRed;
-                    e.CellStyle.Font = ObtenerFuenteNegrita();
+                    e.CellStyle.Font = TemaManager.ObtenerFuenteEscalada(dgvGrilla, 0f, FontStyle.Bold);
                 }
             }
         }

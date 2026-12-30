@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Control_Gym.ClasesAuxiliares;
+using System;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace Control_Gym.Capa_de_presentacion
@@ -30,6 +32,7 @@ namespace Control_Gym.Capa_de_presentacion
         public void AplicarTemaLocal()
         {
             if (pnlNavegacion != null) pnlNavegacion.Tag = "Superficie";
+            TemaManager.AplicarTemaGlobal(this);
 
             foreach (Control ctrl in panelContenedor.Controls)
             {
@@ -41,6 +44,8 @@ namespace Control_Gym.Capa_de_presentacion
                     if (formHijo is FrmFinanzasMensuales finanzas) finanzas.AplicarTemaLocal();
                 }
             }
+
+            CompatibilidadUI.SanitizarControlesRecursivo(pnlNavegacion);
         }
 
         /* ===================================================== */
@@ -52,9 +57,16 @@ namespace Control_Gym.Capa_de_presentacion
             panelContenedor.NavegarAFormularioCacheado<T>(
                 sender as Button,
                 alAbrir,
-                btn => MetodosReutilizables.SeleccionarBotonMenu(pnlNavegacion, btn), // Usa el método centralizado
+                btn =>
+                {
+                    MetodosReutilizables.SeleccionarBotonMenu(pnlNavegacion, btn);
+                    CompatibilidadUI.SanitizarControlesRecursivo(pnlNavegacion);
+                },
                 nombreModulo
             );
+
+            Form formActivo = panelContenedor.Controls.OfType<Form>().FirstOrDefault(f => f.Visible);
+            CompatibilidadUI.SanitizarControlesRecursivo(formActivo ?? (Control)panelContenedor);
         }
 
         private void btnTurnoActual_Click(object sender, EventArgs e) =>

@@ -1,10 +1,10 @@
-﻿using System;
+﻿using Control_Gym.ClasesAuxiliares;
+using System;
 using System.Drawing;
-using System.Reflection;
-using System.Windows.Forms;
 using System.Drawing.Drawing2D;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Windows.Forms;
 
 namespace Control_Gym
 {
@@ -19,8 +19,18 @@ namespace Control_Gym
         public static Color AcentoHover { get; private set; }
         public static Color ColorActivoFiltros => Acento;
         public static bool EsModoOscuro;
+
         private static readonly ConditionalWeakTable<DateTimePicker, DateTimePickerTemaHook> _dtpHooks =
             new ConditionalWeakTable<DateTimePicker, DateTimePickerTemaHook>();
+
+        private static readonly ConditionalWeakTable<Control, FuenteBaseInfo> _fuentesBase =
+            new ConditionalWeakTable<Control, FuenteBaseInfo>();
+
+        private sealed class FuenteBaseInfo
+        {
+            public float Size;
+            public FontStyle Style;
+        }
 
         public enum EstadoValidacionCampo
         {
@@ -81,52 +91,116 @@ namespace Control_Gym
         public static Color OscurecerColor(Color color, float factor = 0.15f) => MezclarColores(color, Color.Black, factor);
         public static Color AclararColor(Color color, float factor = 0.2f) => MezclarColores(color, Color.White, factor);
 
-        public static Color ColorTextoContraste(Color colorFondo)
+        public static Color ColorTextoContraste(Color colorFondo) => Color.White;
+
+        /* ===================================================== */
+        /* FUENTE ÚNICA GLOBAL (TamanioFuente + FuenteBase)       */
+        /* ===================================================== */
+
+        public static string ObtenerFamiliaFuente()
         {
-            // Siempre blanco sobre colores de énfasis y botones activos
-            return Color.White;
+            string familia = Properties.Settings.Default.FuenteBase;
+            return string.IsNullOrWhiteSpace(familia) ? "Segoe UI" : familia;
+        }
+
+        public static float ObtenerFactorEscalaFuente()
+        {
+            switch (Properties.Settings.Default.TamanioFuente)
+            {
+                case "Muy Pequeño": return 0.80f;
+                case "Pequeño": return 0.90f;
+                case "Grande": return 1.15f;
+                case "Muy Grande": return 1.30f;
+                default: return 1.00f;
+            }
+        }
+
+        public static float ObtenerTamanoBaseConfigurado()
+        {
+            switch (Properties.Settings.Default.TamanioFuente)
+            {
+                case "Muy Pequeño": return 8.5f;
+                case "Pequeño": return 9f;
+                case "Grande": return 11f;
+                case "Muy Grande": return 12f;
+                default: return 10f;
+            }
         }
 
         public static Font ObtenerFuente(string estilo = "Regular", float ajusteAdicional = 0f)
         {
-            string familia = string.IsNullOrWhiteSpace(Properties.Settings.Default.FuenteBase) ? "Segoe UI" : Properties.Settings.Default.FuenteBase;
-            string tam = Properties.Settings.Default.TamanioFuente;
-            float baseSize = tam == "Muy Pequeño" ? 8.5f : tam == "Pequeño" ? 9f : tam == "Grande" ? 11f : tam == "Muy Grande" ? 12f : 10f;
-            return new Font(familia, baseSize + ajusteAdicional, estilo == "Bold" ? FontStyle.Bold : FontStyle.Regular);
+            FontStyle style = string.Equals(estilo, "Bold", StringComparison.OrdinalIgnoreCase)
+                ? FontStyle.Bold
+                : FontStyle.Regular;
+
+            float tam = Math.Max(7.5f, (float)Math.Round(ObtenerTamanoBaseConfigurado() + ajusteAdicional, 1));
+            return new Font(ObtenerFamiliaFuente(), tam, style);
         }
+
+        public static Font ObtenerFuenteEscalada(Control ctrl, float ajusteAdicional = 0f, FontStyle? estiloForzado = null)
+        {
+            float factor = ObtenerFactorEscalaFuente();
+
+            if (ctrl == null)
+            {
+                FontStyle fallbackStyle = estiloForzado ?? FontStyle.Regular;
+                float fallbackTam = Math.Max(7.5f, (float)Math.Round((ObtenerTamanoBaseConfigurado() + ajusteAdicional) * factor, 1));
+                return new Font(ObtenerFamiliaFuente(), fallbackTam, fallbackStyle);
+            }
+
+            FuenteBaseInfo baseInfo = _fuentesBase.GetValue(ctrl, c => new FuenteBaseInfo
+            {
+                Size = (c.Font != null && c.Font.Size > 0f) ? c.Font.Size : ObtenerTamanoBaseConfigurado(),
+                Style = c.Font != null ? c.Font.Style : FontStyle.Regular
+            });
+
+            FontStyle style = estiloForzado ?? baseInfo.Style;
+            float tam = Math.Max(7.5f, (float)Math.Round((baseInfo.Size + ajusteAdicional) * factor, 1));
+            return new Font(ObtenerFamiliaFuente(), tam, style);
+        }
+
+        private static void AplicarFuenteSegura(Control ctrl, Font nuevaFuente)
+        {
+            if (ctrl == null || ctrl.IsDisposed || nuevaFuente == null) return;
+            if (ctrl.Font != null &&
+                string.Equals(ctrl.Font.FontFamily.Name, nuevaFuente.FontFamily.Name, StringComparison.OrdinalIgnoreCase) &&
+                Math.Abs(ctrl.Font.Size - nuevaFuente.Size) < 0.05f &&
+                ctrl.Font.Style == nuevaFuente.Style)
+            {
+                nuevaFuente.Dispose();
+                return;
+            }
+            ctrl.Font = nuevaFuente;
+        }
+
+        /* ===================================================== */
+        /* GRILLAS, RECARGA GLOBAL Y TEMA                        */
+        /* ===================================================== */
 
         public static void AplicarTemaDataGridView(DataGridView dgv)
         {
             if (dgv == null) return;
 
-            // 🌟 1. CLAVE: Desactiva el azul nativo de Windows en las cabeceras
             dgv.EnableHeadersVisualStyles = false;
 
-            // 🌟 2. Fuentes
-            dgv.Font = ObtenerFuente();
-            dgv.DefaultCellStyle.Font = ObtenerFuente();
-            dgv.ColumnHeadersDefaultCellStyle.Font = ObtenerFuente("Bold", 0.5f);
+            AplicarFuenteSegura(dgv, ObtenerFuenteEscalada(dgv));
+            dgv.DefaultCellStyle.Font = ObtenerFuenteEscalada(dgv);
+            dgv.ColumnHeadersDefaultCellStyle.Font = ObtenerFuenteEscalada(dgv, 0.5f, FontStyle.Bold);
 
-            // 🌟 3. Colores de fondo generales
             dgv.BackgroundColor = FondoSecundario;
             dgv.GridColor = FondoPrincipal;
 
-            // 🌟 4. Colores de celdas normales
             dgv.DefaultCellStyle.BackColor = FondoSecundario;
             dgv.DefaultCellStyle.ForeColor = TextoPrincipal;
 
-            // 🌟 5. Colores de las cabeceras
             dgv.ColumnHeadersDefaultCellStyle.BackColor = FondoSecundario;
             dgv.ColumnHeadersDefaultCellStyle.ForeColor = TextoPrincipal;
-            // Quitamos el azul de selección al hacer clic en la cabecera
             dgv.ColumnHeadersDefaultCellStyle.SelectionBackColor = FondoSecundario;
             dgv.ColumnHeadersDefaultCellStyle.SelectionForeColor = TextoPrincipal;
 
-            // 🌟 6. Colores de la columna lateral izquierda (RowHeaders)
             dgv.RowHeadersDefaultCellStyle.BackColor = FondoSecundario;
             dgv.RowHeadersDefaultCellStyle.SelectionBackColor = FondoSecundario;
 
-            // 🌟 7. FIX CLAVE: Colores al SELECCIONAR una fila/celda (Reemplaza el Azul por tu Color Acento)
             dgv.DefaultCellStyle.SelectionBackColor = Acento;
             dgv.DefaultCellStyle.SelectionForeColor = ColorTextoContraste(Acento);
         }
@@ -136,18 +210,41 @@ namespace Control_Gym
             CargarTema();
             foreach (Form frm in Application.OpenForms)
             {
+                if (frm == null || frm.IsDisposed) continue;
+
                 AplicarTemaGlobal(frm);
-                if (frm is FrmContenedor contenedor) contenedor.AplicarTema();
+
+                if (frm is FrmContenedor contenedor)
+                {
+                    contenedor.AplicarTema();
+                }
+                else if (frm is Capa_de_presentacion.FrmCaja caja)
+                {
+                    caja.AplicarTemaLocal();
+                }
+                else if (frm is Capa_de_presentacion.FrmTurnoActual turno)
+                {
+                    turno.AplicarTemaLocal();
+                }
             }
         }
 
         public static void AplicarTemaGlobal(Control contenedor)
         {
+            if (contenedor == null || contenedor.IsDisposed) return;
+
+            if (contenedor is Form || contenedor is UserControl || contenedor.Parent == null)
+            {
+                ScrollAdaptativoUI.Aplicar(contenedor);
+            }
+
             Form formPadre = contenedor.FindForm();
             bool esContenedor = formPadre is FrmContenedor;
 
             if (contenedor is FrmContenedor frmContenedor) frmContenedor.BackColor = FondoSecundario;
             else if (contenedor is Form frm) frm.BackColor = FondoPrincipal;
+
+            CompatibilidadUI.AplicarEnControl(contenedor);
 
             if (contenedor is Panel || contenedor is TableLayoutPanel || contenedor is FlowLayoutPanel || contenedor is GroupBox)
             {
@@ -155,37 +252,28 @@ namespace Control_Gym
                 string tag = contenedor.Tag?.ToString() ?? "";
 
                 if (name == "pnlOverlay" || tag == "FondoPrincipal")
-                {
                     contenedor.BackColor = FondoPrincipal;
-                }
                 else if (tag == "FondoSecundario" || name == "gbFiltroActivo" || name == "pnlTituloModulo" || name == "flpBotonesCRUD" || name == "pnlSidebarFiltros" || name == "pnlGrilla" ||
                          name == "pnlFormulario" || name == "pnlModalHeader" || name == "pnlModalContenido" || name == "pnlModalFooter")
-                {
                     contenedor.BackColor = FondoSecundario;
-                }
                 else if (tag == "FondoElemento" || name == "pnlTituloFiltros" || name == "pnlFiltrosTop" || name == "pnlContenedorCalendario" || name == "pnlFiltrosBottom")
-                {
                     contenedor.BackColor = FondoElemento;
-                }
                 else if (tag == "Transparente" || contenedor is TableLayoutPanel || contenedor is FlowLayoutPanel)
-                {
                     contenedor.BackColor = Color.Transparent;
-                }
                 else if (esContenedor)
-                {
                     contenedor.BackColor = FondoSecundario;
-                }
                 else
-                {
                     contenedor.BackColor = FondoElemento;
-                }
             }
 
             foreach (Control c in contenedor.Controls)
             {
+                CompatibilidadUI.AplicarEnControl(c);
+
                 if (c is Panel || c is TableLayoutPanel || c is FlowLayoutPanel)
                 {
-                    AplicarTemaGlobal(c); continue;
+                    AplicarTemaGlobal(c);
+                    continue;
                 }
 
                 if (c is Button btn)
@@ -200,19 +288,19 @@ namespace Control_Gym
                     if (c is TextBoxBase txt) txt.BorderStyle = BorderStyle.FixedSingle;
                     if (c is ComboBox cbo) cbo.FlatStyle = FlatStyle.Flat;
 
-                    if (c.Name == "txtDni")
-                    {
-                        c.Font = new Font(ObtenerFuente().FontFamily, c.Font.Size, c.Font.Style);
-                    }
-                    else
-                    {
-                        c.Font = ObtenerFuente("Regular", 0f);
-                    }
+                    AplicarFuenteSegura(c, ObtenerFuenteEscalada(c));
                 }
                 else if (c is CheckBox chk)
                 {
                     chk.ForeColor = TextoPrincipal;
                     chk.BackColor = Color.Transparent;
+                    AplicarFuenteSegura(chk, ObtenerFuenteEscalada(chk));
+                }
+                else if (c is RadioButton rb)
+                {
+                    rb.ForeColor = TextoPrincipal;
+                    rb.BackColor = Color.Transparent;
+                    AplicarFuenteSegura(rb, ObtenerFuenteEscalada(rb));
                 }
                 else if (c is DateTimePicker dtp)
                 {
@@ -223,20 +311,18 @@ namespace Control_Gym
                     clb.BackColor = FondoElemento;
                     clb.ForeColor = TextoPrincipal;
                     clb.BorderStyle = BorderStyle.FixedSingle;
+                    AplicarFuenteSegura(clb, ObtenerFuenteEscalada(clb));
                 }
                 else if (c is Label lbl)
                 {
                     string tag = lbl.Tag?.ToString() ?? "";
-                    if (tag == "TituloModulo") lbl.Font = ObtenerFuente("Bold", 4f);
-                    else if (tag == "TituloModal") lbl.Font = ObtenerFuente("Bold", 2f);
-                    else if (lbl.Font.Style == FontStyle.Bold)
-                    {
-                        lbl.Font = new Font(ObtenerFuente().FontFamily, lbl.Font.Size, FontStyle.Bold);
-                    }
+
+                    if (tag == "TituloModulo")
+                        AplicarFuenteSegura(lbl, ObtenerFuenteEscalada(lbl, 4f, FontStyle.Bold));
+                    else if (tag == "TituloModal")
+                        AplicarFuenteSegura(lbl, ObtenerFuenteEscalada(lbl, 2f, FontStyle.Bold));
                     else
-                    {
-                        lbl.Font = ObtenerFuente();
-                    }
+                        AplicarFuenteSegura(lbl, ObtenerFuenteEscalada(lbl));
 
                     if (lbl.Name == "lblMesText" || lbl.Name == "lblAnioText")
                     {
@@ -263,6 +349,7 @@ namespace Control_Gym
                 else if (c is GroupBox gb)
                 {
                     gb.ForeColor = TextoPrincipal;
+                    AplicarFuenteSegura(gb, ObtenerFuenteEscalada(gb));
                     AplicarTemaGlobal(gb);
                 }
                 else if (c is DataGridView dgv)
@@ -278,6 +365,7 @@ namespace Control_Gym
             if (contenedor is Capa_de_presentacion.FrmBaseCRUD crud)
             {
                 crud.RefrescarTemaCRUD();
+                CompatibilidadUI.SanitizarControlesRecursivo(contenedor);
             }
         }
 
@@ -311,12 +399,11 @@ namespace Control_Gym
             { baseBack = FondoElemento; baseFore = TextoPrincipal; }
         }
 
-        // Extraemos la lógica de un solo control para poder llamarla desde MetodosReutilizables
         public static void AplicarTemaAControl(Control c)
         {
             if (!(c is Button btn)) return;
 
-            btn.Font = ObtenerFuente("Bold", 1f);
+            AplicarFuenteSegura(btn, ObtenerFuenteEscalada(btn, 0f, FontStyle.Bold));
             btn.FlatStyle = FlatStyle.Flat;
             btn.Cursor = Cursors.Hand;
 
@@ -350,20 +437,13 @@ namespace Control_Gym
             switch (estado)
             {
                 case EstadoValidacionCampo.Invalido:
-                    ctrl.BackColor = EsModoOscuro
-                        ? ColorTranslator.FromHtml("#4C1D1D") // Rojo oscuro legible en Dark Mode
-                        : ColorTranslator.FromHtml("#FEE2E2"); // Rojo pastel suave en Light Mode
+                    ctrl.BackColor = EsModoOscuro ? ColorTranslator.FromHtml("#4C1D1D") : ColorTranslator.FromHtml("#FEE2E2");
                     ctrl.ForeColor = TextoPrincipal;
                     break;
-
                 case EstadoValidacionCampo.Valido:
-                    ctrl.BackColor = EsModoOscuro
-                        ? ColorTranslator.FromHtml("#143D28") // Verde bosque oscuro en Dark Mode
-                        : ColorTranslator.FromHtml("#DCFCE7"); // Verde menta suave en Light Mode
+                    ctrl.BackColor = EsModoOscuro ? ColorTranslator.FromHtml("#143D28") : ColorTranslator.FromHtml("#DCFCE7");
                     ctrl.ForeColor = TextoPrincipal;
                     break;
-
-                case EstadoValidacionCampo.Neutro:
                 default:
                     ctrl.BackColor = FondoElemento;
                     ctrl.ForeColor = TextoPrincipal;
@@ -379,8 +459,6 @@ namespace Control_Gym
             }
             else if (sender is Label lbl && (lbl.Name == "lblMesText" || lbl.Name == "lblAnioText"))
             {
-                // 🔥 Solución Labels: Comparamos el valor numérico (ARGB) exacto.
-                // Si el label NO es el seleccionado (su color no es el Acento), le damos el Hover.
                 if (lbl.BackColor.ToArgb() != Acento.ToArgb())
                 {
                     lbl.BackColor = AcentoHover;
@@ -456,7 +534,6 @@ namespace Control_Gym
             {
                 _dtp = dtp;
 
-                // 1. Cuando el control se muestra por primera vez y Windows crea su Handle
                 _dtp.HandleCreated += (s, e) =>
                 {
                     AssignHandle(_dtp.Handle);
@@ -465,7 +542,6 @@ namespace Control_Gym
 
                 _dtp.HandleDestroyed += (s, e) => ReleaseHandle();
 
-                // 2. Justo antes de desplegar el calendario emergente
                 _dtp.DropDown += (s, e) =>
                 {
                     SincronizarPropiedades();
@@ -479,7 +555,6 @@ namespace Control_Gym
                 _dtp.MouseEnter += (s, e) => { _mouseEncima = true; _dtp.Invalidate(); };
                 _dtp.MouseLeave += (s, e) => { _mouseEncima = false; _dtp.Invalidate(); };
 
-                // 3. Si el Handle ya existía al enganchar el hook
                 if (_dtp.IsHandleCreated)
                 {
                     AssignHandle(_dtp.Handle);
@@ -487,10 +562,9 @@ namespace Control_Gym
                 }
             }
 
-            // Único lugar donde se definen colores y fuente del DateTimePicker (DRY)
             private void SincronizarPropiedades()
             {
-                _dtp.Font = ObtenerFuente("Regular", 0f);
+                AplicarFuenteSegura(_dtp, ObtenerFuenteEscalada(_dtp, 0f, FontStyle.Regular));
                 _dtp.BackColor = FondoElemento;
                 _dtp.ForeColor = TextoPrincipal;
                 _dtp.CalendarMonthBackground = FondoElemento;
@@ -526,9 +600,7 @@ namespace Control_Gym
                     try
                     {
                         using (Graphics g = Graphics.FromHdc(hdc))
-                        {
                             Dibujar(g);
-                        }
                     }
                     finally
                     {
@@ -540,9 +612,7 @@ namespace Control_Gym
                 base.WndProc(ref m);
 
                 if (m.Msg == WM_SETFOCUS || m.Msg == WM_KILLFOCUS)
-                {
                     _dtp.Invalidate();
-                }
             }
 
             private void Dibujar(Graphics g)
@@ -567,7 +637,6 @@ namespace Control_Gym
                     using (Pen penDiv = new Pen(FondoSecundario))
                         bg.DrawLine(penDiv, rectBoton.Left, 2, rectBoton.Left, _dtp.Height - 3);
 
-                    // Flecha desplegable
                     bg.SmoothingMode = SmoothingMode.AntiAlias;
                     int cx = rectBoton.Left + rectBoton.Width / 2;
                     int cy = rectBoton.Top + rectBoton.Height / 2;
@@ -583,7 +652,6 @@ namespace Control_Gym
                     }
                     bg.SmoothingMode = SmoothingMode.Default;
 
-                    // Texto de la fecha
                     Rectangle rectTexto = new Rectangle(8, 0, _dtp.Width - anchoBoton - 10, _dtp.Height);
                     TextRenderer.DrawText(
                         bg,
@@ -594,7 +662,6 @@ namespace Control_Gym
                         TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix
                     );
 
-                    // Borde 1px acorde al tema
                     Color colorBorde = _dtp.Focused
                         ? Acento
                         : (_mouseEncima ? AcentoHover : (EsModoOscuro ? ColorTranslator.FromHtml("#454545") : ColorTranslator.FromHtml("#CCCCCC")));

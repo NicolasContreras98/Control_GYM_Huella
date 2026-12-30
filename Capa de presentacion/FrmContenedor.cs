@@ -1,6 +1,6 @@
 ﻿using Control_Gym.Capa_de_datos;
 using Control_Gym.Capa_de_presentacion;
-using Control_Gym.CkasesAuxiliares;
+using Control_Gym.ClasesAuxiliares;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -266,12 +266,16 @@ namespace Control_Gym
                 btn => SeleccionarBoton(btn),
                 nombreModulo
             );
+
+            Form formActivo = panelContenedor.Controls.OfType<Form>().FirstOrDefault(f => f.Visible);
+            CompatibilidadUI.SanitizarControlesRecursivo(formActivo ?? (Control)panelContenedor);
         }
 
         public void SeleccionarBoton(Button boton)
         {
             botonSeleccionado = boton;
             MetodosReutilizables.SeleccionarBotonMenu(MenuVertical, boton);
+            CompatibilidadUI.SanitizarControlesRecursivo(MenuVertical);
         }
 
         public void SeleccionarBotonMembresias() => SeleccionarBoton(btnMembresias);
@@ -343,7 +347,6 @@ namespace Control_Gym
 
         public void AplicarTema()
         {
-            // 🌟 3. REGLA: FrmContenedor y sus barras usan FondoSecundario explícitamente
             BarraTitulo.BackColor = TemaManager.FondoSecundario;
             flpDatosUsuario.BackColor = TemaManager.FondoSecundario;
             MenuVertical.BackColor = TemaManager.FondoSecundario;
@@ -358,22 +361,31 @@ namespace Control_Gym
                 if (ctrl is Form formHijo)
                 {
                     TemaManager.AplicarTemaGlobal(formHijo);
+                    if (formHijo is FrmAcceso acceso) acceso.AplicarEscalaAdaptativaAcceso();
                     if (formHijo is Capa_de_presentacion.FrmConfiguracion cfg) cfg.AplicarTemaLocal();
                     if (formHijo is Capa_de_presentacion.FrmCaja caja) caja.AplicarTemaLocal();
                     if (formHijo is FrmAdministracion admin) admin.AplicarTemaLocal();
                 }
             }
 
-            lblFechaActual.Font = TemaManager.ObtenerFuente("Bold", 4f);
-            Font fuentePerfil = TemaManager.ObtenerFuente("Bold", -1f);
-            lbluser.Font = fuentePerfil;
-            lblusuario.Font = fuentePerfil;
-            label4.Font = fuentePerfil;
-            label5.Font = fuentePerfil;
-            labelNombre.Font = fuentePerfil;
-            labelRol.Font = fuentePerfil;
-            lblMiPerfil.Font = TemaManager.ObtenerFuente("Bold", -1f);
-            lblCambiarPerfil.Font = TemaManager.ObtenerFuente("Bold", -1f);
+            CompatibilidadUI.SanitizarControlesRecursivo(this);
+
+            lblFechaActual.Font = TemaManager.ObtenerFuenteEscalada(lblFechaActual, 4f, FontStyle.Bold);
+            lbluser.Font = TemaManager.ObtenerFuenteEscalada(lbluser, -1f, FontStyle.Bold);
+            lblusuario.Font = TemaManager.ObtenerFuenteEscalada(lblusuario, -1f, FontStyle.Bold);
+            label4.Font = TemaManager.ObtenerFuenteEscalada(label4, -1f, FontStyle.Bold);
+            label5.Font = TemaManager.ObtenerFuenteEscalada(label5, -1f, FontStyle.Bold);
+            labelNombre.Font = TemaManager.ObtenerFuenteEscalada(labelNombre, -1f, FontStyle.Bold);
+            labelRol.Font = TemaManager.ObtenerFuenteEscalada(labelRol, -1f, FontStyle.Bold);
+            lblMiPerfil.Font = TemaManager.ObtenerFuenteEscalada(lblMiPerfil, -1f, FontStyle.Bold);
+            lblCambiarPerfil.Font = TemaManager.ObtenerFuenteEscalada(lblCambiarPerfil, -1f, FontStyle.Bold);
+
+            CompatibilidadUI.AplicarEnControl(lbluser);
+            CompatibilidadUI.AplicarEnControl(lblusuario);
+            CompatibilidadUI.AplicarEnControl(lblMinimizar);
+            CompatibilidadUI.AplicarEnControl(lblMaximizar);
+            CompatibilidadUI.AplicarEnControl(lblRestaurar);
+            CompatibilidadUI.AplicarEnControl(lblCerrar);
 
             AplicarColoresBarraTitulo();
             ReposicionarControlesBarraTitulo();
@@ -382,6 +394,16 @@ namespace Control_Gym
             {
                 SeleccionarBoton(botonSeleccionado);
             }
+
+            this.Resize -= FrmContenedor_ResizeAdaptativo;
+            this.Resize += FrmContenedor_ResizeAdaptativo;
+            AjustarAnchoMenuLateralAdaptativo();
+        }
+
+        private void FrmContenedor_ResizeAdaptativo(object sender, EventArgs e)
+        {
+            if (this.WindowState == FormWindowState.Minimized) return;
+            AjustarAnchoMenuLateralAdaptativo();
         }
 
         private void AplicarColoresBarraTitulo()
@@ -444,14 +466,21 @@ namespace Control_Gym
 
             e.Graphics.Clear(fondo);
 
-            string emoji = "👤";
             string texto = "Mi perfil";
-
             Font fuenteTexto = lblMiPerfil.Font;
+            TextFormatFlags flags = TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPadding;
+
+            if (CompatibilidadUI.EsWindows7OInferior)
+            {
+                Size szTxt = TextRenderer.MeasureText(e.Graphics, texto, fuenteTexto, Size.Empty, flags);
+                int y = Math.Max(2, (lblMiPerfil.Height - szTxt.Height) / 2);
+                TextRenderer.DrawText(e.Graphics, texto, fuenteTexto, new Rectangle(0, y, lblMiPerfil.Width, szTxt.Height), lblMiPerfil.ForeColor, flags);
+                return;
+            }
+
+            string emoji = "👤";
             using (Font fuenteEmoji = new Font("Segoe UI Emoji", 16f, FontStyle.Regular))
             {
-                TextFormatFlags flags = TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPadding;
-
                 Size szEmoji = TextRenderer.MeasureText(e.Graphics, emoji, fuenteEmoji, Size.Empty, flags);
                 Size szTxt = TextRenderer.MeasureText(e.Graphics, texto, fuenteTexto, Size.Empty, flags);
 
@@ -474,14 +503,21 @@ namespace Control_Gym
 
             e.Graphics.Clear(fondo);
 
-            string emoji = "🔄";
             string texto = "Cambiar perfil";
-
             Font fuenteTexto = lblCambiarPerfil.Font;
+            TextFormatFlags flags = TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPadding;
+
+            if (CompatibilidadUI.EsWindows7OInferior)
+            {
+                Size szTxt = TextRenderer.MeasureText(e.Graphics, texto, fuenteTexto, Size.Empty, flags);
+                int y = Math.Max(2, (lblCambiarPerfil.Height - szTxt.Height) / 2);
+                TextRenderer.DrawText(e.Graphics, texto, fuenteTexto, new Rectangle(0, y, lblCambiarPerfil.Width, szTxt.Height), lblCambiarPerfil.ForeColor, flags);
+                return;
+            }
+
+            string emoji = "🔄";
             using (Font fuenteEmoji = new Font("Segoe UI Emoji", 16f, FontStyle.Regular))
             {
-                TextFormatFlags flags = TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPadding;
-
                 Size szEmoji = TextRenderer.MeasureText(e.Graphics, emoji, fuenteEmoji, Size.Empty, flags);
                 Size szTxt = TextRenderer.MeasureText(e.Graphics, texto, fuenteTexto, Size.Empty, flags);
 
@@ -626,7 +662,8 @@ namespace Control_Gym
             string fechaCapitalizada = char.ToUpper(fecha[0]) + fecha.Substring(1);
             string hora = DateTime.Now.ToString("HH:mm:ss");
 
-            lblFechaActual.Text = $"📅 {fechaCapitalizada}  |  ⏰ {hora}";
+            string textoFecha = $"📅 {fechaCapitalizada}  |  ⏰ {hora}";
+            lblFechaActual.Text = CompatibilidadUI.SanitizarTexto(textoFecha);
             ReposicionarControlesBarraTitulo();
         }
 
@@ -755,5 +792,49 @@ namespace Control_Gym
         public void AbrirFormMembresiasParaRenovar(string dni) =>
             NavegarA<FrmMembresias>(btnMembresias, "Membresías", frm => frm.RenovarMembresiaDesdeSocio(dni));
 
+        private void AjustarAnchoMenuLateralAdaptativo()
+        {
+            if (MenuVertical == null || MenuVertical.IsDisposed) return;
+
+            int anchoTotal = this.ClientSize.Width;
+            int anchoMenu;
+
+            if (anchoTotal <= 1060)
+                anchoMenu = 190;
+            else if (anchoTotal <= 1280)
+                anchoMenu = 225;
+            else
+                anchoMenu = 280;
+
+            if (MenuVertical.Width != anchoMenu)
+            {
+                MenuVertical.Width = anchoMenu;
+            }
+
+            int anchoLogo = Math.Max(140, anchoMenu - 18);
+            int altoLogo = Math.Min(81, (int)(anchoLogo * 3.0 / 8.0));
+            ConfigGimnasio.CargarLogo(
+                roundedPictureBox1,
+                anchoMax: anchoLogo,
+                altoMax: altoLogo,
+                centrarHorizontal: true,
+                posY: 10
+            );
+
+            bool compacto = anchoTotal <= 1100;
+            float deltaBtn = compacto ? -1.5f : 0f;
+
+            foreach (Control ctrl in tlpBotonesMenu.Controls)
+            {
+                if (ctrl is Button btn)
+                {
+                    btn.Font = TemaManager.ObtenerFuenteEscalada(btn, deltaBtn, FontStyle.Bold);
+                    btn.TextAlign = ContentAlignment.MiddleCenter;
+                    btn.Padding = new Padding(compacto ? 4 : 8, 0, compacto ? 4 : 8, 0);
+                }
+            }
+
+            ReposicionarControlesBarraTitulo();
+        }
     }
 }

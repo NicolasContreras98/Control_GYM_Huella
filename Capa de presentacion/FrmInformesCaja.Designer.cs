@@ -6,7 +6,12 @@
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null)) components.Dispose();
+            if (disposing)
+            {
+                _temaDesde?.Dispose();
+                _temaHasta?.Dispose();
+                if (components != null) components.Dispose();
+            }
             base.Dispose(disposing);
         }
 
@@ -81,7 +86,7 @@
             this.tlpPrincipal.Name = "tlpPrincipal";
             this.tlpPrincipal.Padding = new System.Windows.Forms.Padding(14, 12, 14, 14);
             this.tlpPrincipal.RowCount = 3;
-            this.tlpPrincipal.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 114F));
+            this.tlpPrincipal.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 122F));
             this.tlpPrincipal.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 86F));
             this.tlpPrincipal.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tlpPrincipal.Size = new System.Drawing.Size(1300, 720);
@@ -96,7 +101,7 @@
             this.pnlFiltros.Location = new System.Drawing.Point(14, 12);
             this.pnlFiltros.Margin = new System.Windows.Forms.Padding(0, 0, 0, 10);
             this.pnlFiltros.Name = "pnlFiltros";
-            this.pnlFiltros.Padding = new System.Windows.Forms.Padding(12, 6, 12, 6);
+            this.pnlFiltros.Padding = new System.Windows.Forms.Padding(12, 4, 12, 4);
             this.pnlFiltros.Size = new System.Drawing.Size(1272, 104);
             this.pnlFiltros.TabIndex = 0;
             this.pnlFiltros.Tag = "FondoSecundario";

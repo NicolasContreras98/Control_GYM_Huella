@@ -473,7 +473,7 @@ namespace Control_Gym.Capa_de_presentacion
             if (rb == null) return;
 
             rb.FlatStyle = FlatStyle.Flat;
-            rb.Font = TemaManager.ObtenerFuente("Bold", 0f);
+            rb.Font = TemaManager.ObtenerFuenteEscalada(rb, 0f, FontStyle.Bold);
             rb.Cursor = Cursors.Hand;
 
             if (rb.Checked)

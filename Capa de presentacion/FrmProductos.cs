@@ -27,8 +27,7 @@ namespace Control_Gym.Capa_de_presentacion
             _frmTiposCache.FormBorderStyle = FormBorderStyle.None;
             _frmTiposCache.Dock = DockStyle.Fill;
 
-            _frmTiposCache.btnVolver.Visible = true;
-            _frmTiposCache.btnVolver.Click += (s, args) =>
+            _frmTiposCache.ConfigurarBotonVolver(true, (senderVolver, eVolver) =>
             {
                 _frmTiposCache.Hide();
                 pnlOverlay.Padding = new Padding(0);
@@ -36,7 +35,7 @@ namespace Control_Gym.Capa_de_presentacion
                 pnlFormulario.Visible = false;
                 EvaluarEstadoBotones();
                 CargarComboBoxes();
-            };
+            });
 
             pnlOverlay.Controls.Add(_frmTiposCache);
             PuedeEspecial = false;
@@ -134,6 +133,7 @@ namespace Control_Gym.Capa_de_presentacion
             pnlOverlay.Visible = true;
             pnlOverlay.BringToFront();
 
+            _frmTiposCache.ConfigurarBotonVolver(true);
             _frmTiposCache.Show();
             _frmTiposCache.BringToFront();
             _frmTiposCache.InicializarFormulario();

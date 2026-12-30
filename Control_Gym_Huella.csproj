@@ -160,6 +160,7 @@
     <Compile Include="Capa de datos\VentaRepositorio.cs" />
     <Compile Include="ClasesAuxiliares\BitmapFormat.cs" />
     <Compile Include="ClasesAuxiliares\ColorItem.cs" />
+    <Compile Include="ClasesAuxiliares\CompatibilidadUI.cs" />
     <Compile Include="ClasesAuxiliares\ConfigGimnasio.cs" />
     <Compile Include="Capa de presentacion\DateTimePickerDark.cs">
       <SubType>Component</SubType>
@@ -328,6 +329,7 @@
     </Compile>
     <Compile Include="ClasesAuxiliares\GestorBiometrico.cs" />
     <Compile Include="ClasesAuxiliares\OverlayHelper.cs" />
+    <Compile Include="ClasesAuxiliares\ScrollAdaptativoUI.cs" />
     <Compile Include="ClasesAuxiliares\SesionUsuario.cs" />
     <Compile Include="ClasesAuxiliares\TutorialGuiadoManager.cs" />
     <Compile Include="ClasesAuxiliares\MetodosReutilizables.cs" />

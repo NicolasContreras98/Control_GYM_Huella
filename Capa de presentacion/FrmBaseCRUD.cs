@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Control_Gym.ClasesAuxiliares;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -29,9 +30,14 @@ namespace Control_Gym.Capa_de_presentacion
         private Form _formOverlay;
         private Form _formModalHost;
         private int _anchoModalOriginal;
+        private int _altoModalOriginal;
+        private int _anchoHostModal;
+        private int _altoHostModal;
         private bool _cerrandoModalInternamente = false;
         private bool _modalAbiertoOEnCola = false;
         private List<ValidadorCamposModal> _validadoresVinculados;
+        protected virtual Size ObtenerTamanoMinimoModal() => new Size(520, 300);
+        protected bool _mostrarBotonVolverPorDefecto = false;
 
         protected bool PuedeVer
         {
@@ -105,6 +111,7 @@ namespace Control_Gym.Capa_de_presentacion
                 dgvGrilla.DataBindingComplete += (s, e) =>
                 {
                     OcultarColumnasID(); // 🌟 Inyección automática para todas las grillas heredadas
+                    CompatibilidadUI.AplicarEnControl(dgvGrilla);
                     dgvGrilla.ClearSelection();
                     EvaluarEstadoBotones();
                 };
@@ -144,6 +151,7 @@ namespace Control_Gym.Capa_de_presentacion
         {
             ConstruirCalendarioCustom();
             ActualizarUISelectores();
+            CompatibilidadUI.SanitizarControlesRecursivo(this);
         }
 
         protected bool TieneBotonesCRUDVisibles()
@@ -158,18 +166,29 @@ namespace Control_Gym.Capa_de_presentacion
             _ajustandoTitulo = true;
             try
             {
+                bool pantallaChica = EsPantallaChica();
                 bool expandirEnHeader = TieneBotonesCRUDVisibles() || (pnlSidebarFiltros != null && !pnlSidebarFiltros.Visible);
+
+                float delta = pantallaChica ? -2f : 0f;
+                Font fuenteObjetivo = TemaManager.ObtenerFuenteEscalada(lblTituloModulo, delta, FontStyle.Bold);
+
+                if (lblTituloModulo.Font == null ||
+                    !string.Equals(lblTituloModulo.Font.FontFamily.Name, fuenteObjetivo.FontFamily.Name, StringComparison.OrdinalIgnoreCase) ||
+                    Math.Abs(lblTituloModulo.Font.Size - fuenteObjetivo.Size) > 0.05f ||
+                    lblTituloModulo.Font.Style != fuenteObjetivo.Style)
+                {
+                    lblTituloModulo.Font = fuenteObjetivo;
+                }
+                else
+                {
+                    fuenteObjetivo.Dispose();
+                }
 
                 if (expandirEnHeader)
                 {
-                    if (Math.Abs(lblTituloModulo.Font.Size - _tamanoFuenteTituloBase) > 0.1f)
-                    {
-                        lblTituloModulo.Font = new Font(lblTituloModulo.Font.FontFamily, _tamanoFuenteTituloBase, lblTituloModulo.Font.Style);
-                    }
-
                     int anchoTexto = TextRenderer.MeasureText(lblTituloModulo.Text ?? string.Empty, lblTituloModulo.Font).Width;
-                    float anchoMinimo = 320f;
-                    float anchoPorTexto = anchoTexto + 44f;
+                    float anchoMinimo = pantallaChica ? 220f : 320f;
+                    float anchoPorTexto = anchoTexto + (pantallaChica ? 28f : 44f);
 
                     tlpHeaderSuperior.ColumnStyles[0].SizeType = SizeType.Absolute;
                     tlpHeaderSuperior.ColumnStyles[0].Width = Math.Max(anchoMinimo, anchoPorTexto);
@@ -182,26 +201,6 @@ namespace Control_Gym.Capa_de_presentacion
                     tlpHeaderSuperior.ColumnStyles[0].Width = 100f;
                     tlpHeaderSuperior.ColumnStyles[1].SizeType = SizeType.Absolute;
                     tlpHeaderSuperior.ColumnStyles[1].Width = 0f;
-
-                    int anchoDisponible = Math.Max(200, lblTituloModulo.ClientSize.Width - 12);
-                    float tamano = _tamanoFuenteTituloBase;
-                    Font fuentePrueba = new Font(lblTituloModulo.Font.FontFamily, tamano, lblTituloModulo.Font.Style);
-
-                    while (tamano > 11f && TextRenderer.MeasureText(lblTituloModulo.Text ?? string.Empty, fuentePrueba).Width > anchoDisponible)
-                    {
-                        fuentePrueba.Dispose();
-                        tamano -= 0.5f;
-                        fuentePrueba = new Font(lblTituloModulo.Font.FontFamily, tamano, lblTituloModulo.Font.Style);
-                    }
-
-                    if (Math.Abs(lblTituloModulo.Font.Size - fuentePrueba.Size) > 0.1f)
-                    {
-                        lblTituloModulo.Font = fuentePrueba;
-                    }
-                    else
-                    {
-                        fuentePrueba.Dispose();
-                    }
                 }
             }
             finally
@@ -340,8 +339,20 @@ namespace Control_Gym.Capa_de_presentacion
             flpBotonesCRUD.FlowDirection = FlowDirection.LeftToRight;
             flpBotonesCRUD.WrapContents = false;
 
-            int anchoBotonFijo = 200;
-            int altoBotonFijo = 45;
+            Control[] todosLosBotones = { btnNuevo, btnEditar, btnEspecial, btnDesactivar };
+            int botonesVisibles = todosLosBotones.Count(b => b != null && b.Visible);
+            if (botonesVisibles == 0)
+            {
+                flpBotonesCRUD.ResumeLayout();
+                return;
+            }
+
+            bool pantallaChica = EsPantallaChica();
+            int anchoDisponible = Math.Max(200, flpBotonesCRUD.ClientSize.Width - flpBotonesCRUD.Padding.Horizontal - (botonesVisibles * (pantallaChica ? 8 : 15)));
+            int anchoIdeal = pantallaChica ? 145 : 200;
+            int anchoMinimo = pantallaChica ? 105 : 140;
+            int anchoBotonFijo = Math.Min(anchoIdeal, Math.Max(anchoMinimo, anchoDisponible / botonesVisibles));
+            int altoBotonFijo = pantallaChica ? 38 : 45;
 
             int margenTop = (flpBotonesCRUD.ClientSize.Height - altoBotonFijo) / 2;
             if (margenTop < 0) margenTop = 0;
@@ -352,15 +363,14 @@ namespace Control_Gym.Capa_de_presentacion
             if (flpBotonesCRUD.Controls.Contains(btnEspecial)) flpBotonesCRUD.Controls.SetChildIndex(btnEspecial, indice++);
             if (flpBotonesCRUD.Controls.Contains(btnDesactivar)) flpBotonesCRUD.Controls.SetChildIndex(btnDesactivar, indice++);
 
-            Control[] todosLosBotones = { btnNuevo, btnEditar, btnEspecial, btnDesactivar };
-
+            int separacionDerecha = pantallaChica ? 8 : 15;
             foreach (Control btn in todosLosBotones)
             {
                 if (btn != null && btn.Visible)
                 {
                     btn.Width = anchoBotonFijo;
                     btn.Height = altoBotonFijo;
-                    btn.Margin = new Padding(0, margenTop, 15, 0);
+                    btn.Margin = new Padding(0, margenTop, separacionDerecha, 0);
                 }
             }
 
@@ -387,70 +397,94 @@ namespace Control_Gym.Capa_de_presentacion
 
         public virtual void ReordenarLayoutFiltros()
         {
+            bool pantallaChica = EsPantallaChica();
+            float anchoSidebar = pantallaChica ? 245f : 320f;
+
+            if (tlpContenedorPrincipal != null && tlpContenedorPrincipal.ColumnStyles.Count > 0)
+            {
+                tlpContenedorPrincipal.ColumnStyles[0].SizeType = SizeType.Absolute;
+                tlpContenedorPrincipal.ColumnStyles[0].Width = (pnlSidebarFiltros != null && pnlSidebarFiltros.Visible) ? anchoSidebar : 0f;
+            }
+
             if (pnlSidebarFiltros != null && pnlSidebarFiltros.Parent is TableLayoutPanel tlpMain)
             {
                 int col = tlpMain.GetColumn(pnlSidebarFiltros);
                 if (col >= 0 && col < tlpMain.ColumnStyles.Count)
                 {
                     tlpMain.ColumnStyles[col].SizeType = SizeType.Absolute;
-                    tlpMain.ColumnStyles[col].Width = pnlSidebarFiltros.Visible ? 320 : 0;
+                    tlpMain.ColumnStyles[col].Width = pnlSidebarFiltros.Visible ? anchoSidebar : 0f;
                 }
 
                 ActualizarLayoutSuperiorYGrilla();
             }
 
-            // 🚨 SOLUCIÓN AL BUG: WinForms devuelve 'false' en .Visible antes de dibujar el Form.
-            // Usamos variables booleanas y las banderas de clase para calcular los espacios reales.
-            bool verBuscar = true; // La búsqueda siempre está activa en nuestro diseño
+            if (tlpContenedorPrincipal != null && tlpContenedorPrincipal.RowStyles.Count > 0)
+            {
+                tlpContenedorPrincipal.Padding = pantallaChica
+                    ? new Padding(10, 10, 10, 4)
+                    : new Padding(18, 18, 18, 5);
+                tlpContenedorPrincipal.RowStyles[0].SizeType = SizeType.Absolute;
+                tlpContenedorPrincipal.RowStyles[0].Height = pantallaChica ? 56f : 75f;
+            }
+
+            bool verBuscar = true;
             bool verEstado = FiltroEstadoActivo;
             bool verCriterio = FiltroFechaActivo;
 
             if (tlpFiltrosTop.RowStyles.Count >= 6)
             {
-                tlpFiltrosTop.RowStyles[0].SizeType = SizeType.Absolute; tlpFiltrosTop.RowStyles[0].Height = verBuscar ? 28f : 0f;
-                tlpFiltrosTop.RowStyles[1].SizeType = SizeType.Absolute; tlpFiltrosTop.RowStyles[1].Height = verBuscar ? 40f : 0f;
-                tlpFiltrosTop.RowStyles[2].SizeType = SizeType.Absolute; tlpFiltrosTop.RowStyles[2].Height = verEstado ? 28f : 0f;
-                tlpFiltrosTop.RowStyles[3].SizeType = SizeType.Absolute; tlpFiltrosTop.RowStyles[3].Height = verEstado ? 50f : 0f;
-                tlpFiltrosTop.RowStyles[4].SizeType = SizeType.Absolute; tlpFiltrosTop.RowStyles[4].Height = verCriterio ? 28f : 0f;
-                tlpFiltrosTop.RowStyles[5].SizeType = SizeType.Absolute; tlpFiltrosTop.RowStyles[5].Height = verCriterio ? 50f : 0f;
+                float altoLabel = pantallaChica ? 22f : 28f;
+                float altoInput = pantallaChica ? 32f : 40f;
+                float altoGrupo = pantallaChica ? 38f : 50f;
+
+                tlpFiltrosTop.RowStyles[0].SizeType = SizeType.Absolute; tlpFiltrosTop.RowStyles[0].Height = verBuscar ? altoLabel : 0f;
+                tlpFiltrosTop.RowStyles[1].SizeType = SizeType.Absolute; tlpFiltrosTop.RowStyles[1].Height = verBuscar ? altoInput : 0f;
+                tlpFiltrosTop.RowStyles[2].SizeType = SizeType.Absolute; tlpFiltrosTop.RowStyles[2].Height = verEstado ? altoLabel : 0f;
+                tlpFiltrosTop.RowStyles[3].SizeType = SizeType.Absolute; tlpFiltrosTop.RowStyles[3].Height = verEstado ? altoGrupo : 0f;
+                tlpFiltrosTop.RowStyles[4].SizeType = SizeType.Absolute; tlpFiltrosTop.RowStyles[4].Height = verCriterio ? altoLabel : 0f;
+                tlpFiltrosTop.RowStyles[5].SizeType = SizeType.Absolute; tlpFiltrosTop.RowStyles[5].Height = verCriterio ? altoGrupo : 0f;
             }
 
-            float alturaFiltrosTopCalc = 20f;
-            if (verBuscar) alturaFiltrosTopCalc += 68f;
-            if (verEstado) alturaFiltrosTopCalc += 78f;
-            if (verCriterio) alturaFiltrosTopCalc += 78f;
+            float alturaFiltrosTopCalc = pantallaChica ? 12f : 20f;
+            if (verBuscar) alturaFiltrosTopCalc += pantallaChica ? 54f : 68f;
+            if (verEstado) alturaFiltrosTopCalc += pantallaChica ? 60f : 78f;
+            if (verCriterio) alturaFiltrosTopCalc += pantallaChica ? 60f : 78f;
 
             pnlFiltrosTop.Visible = (verBuscar || verEstado || verCriterio);
 
+            tlpSidebarFiltros.Padding = pantallaChica ? new Padding(8) : new Padding(14);
             tlpSidebarFiltros.RowStyles[0].SizeType = SizeType.Absolute;
-            tlpSidebarFiltros.RowStyles[0].Height = 55f;
+            tlpSidebarFiltros.RowStyles[0].Height = pantallaChica ? 42f : 55f;
 
             tlpSidebarFiltros.RowStyles[1].SizeType = SizeType.Absolute;
             tlpSidebarFiltros.RowStyles[1].Height = pnlFiltrosTop.Visible ? alturaFiltrosTopCalc : 0f;
 
+            // Calendario un poco más compacto para liberar espacio abajo
             bool verCalendario = FiltroFechaActivo;
             tlpSidebarFiltros.RowStyles[2].SizeType = SizeType.Absolute;
-            tlpSidebarFiltros.RowStyles[2].Height = verCalendario ? 245f : 0f;
+            tlpSidebarFiltros.RowStyles[2].Height = verCalendario ? (pantallaChica ? 195f : 225f) : 0f;
 
-            // 🌟 Evaluamos botones extras para aumentar el panel inferior dinámicamente
             bool verBotonExtra = btnAdministrarExtra != null && btnAdministrarExtra.Visible;
-            bool verVolver = btnVolver != null && btnVolver.Visible;
+            // No usar btnVolver.Visible: da false mientras el formulario (o su padre) esta oculto.
+            bool verVolver = _mostrarBotonVolverPorDefecto;
+            float altoFilaBottom = pantallaChica ? 42f : 48f;
+            int filasBottomVisibles = 1 + (verBotonExtra ? 1 : 0) + (verVolver ? 1 : 0);
 
-            float alturaFiltrosBottom = 75f;
-            if (verBotonExtra) alturaFiltrosBottom += 50f;
-            if (verVolver) alturaFiltrosBottom += 50f;
+            float alturaFiltrosBottom = (filasBottomVisibles * altoFilaBottom) + 12f;
 
             tlpSidebarFiltros.RowStyles[3].SizeType = SizeType.Absolute;
             tlpSidebarFiltros.RowStyles[3].Height = alturaFiltrosBottom;
 
-            tlpContenedorCalendario.RowStyles[0].SizeType = SizeType.Absolute; tlpContenedorCalendario.RowStyles[0].Height = 35f;
+            tlpContenedorCalendario.RowStyles[0].SizeType = SizeType.Absolute; tlpContenedorCalendario.RowStyles[0].Height = pantallaChica ? 26f : 30f;
             tlpContenedorCalendario.RowStyles[1].SizeType = SizeType.Percent; tlpContenedorCalendario.RowStyles[1].Height = 100f;
-            tlpContenedorCalendario.RowStyles[2].SizeType = SizeType.Absolute; tlpContenedorCalendario.RowStyles[2].Height = 40f;
+            tlpContenedorCalendario.RowStyles[2].SizeType = SizeType.Absolute; tlpContenedorCalendario.RowStyles[2].Height = pantallaChica ? 30f : 34f;
 
-            for (int i = 0; i < tlpFiltrosBottom.RowStyles.Count; i++)
+            // Cada boton tiene su fila fija: 0 = Limpiar, 1 = Extra, 2 = Volver.
+            bool[] filaVisible = { true, verBotonExtra, verVolver };
+            for (int i = 0; i < tlpFiltrosBottom.RowStyles.Count && i < filaVisible.Length; i++)
             {
                 tlpFiltrosBottom.RowStyles[i].SizeType = SizeType.Absolute;
-                tlpFiltrosBottom.RowStyles[i].Height = 50f;
+                tlpFiltrosBottom.RowStyles[i].Height = filaVisible[i] ? altoFilaBottom : 0f;
             }
         }
 
@@ -487,7 +521,7 @@ namespace Control_Gym.Capa_de_presentacion
         {
             if (FiltroEstadoActivo)
             {
-                btnDesactivar.Text = EstadoActivoSeleccionado ? "🚫 Desactivar" : "✅ Activar";
+                btnDesactivar.SetTextoSanitizado(EstadoActivoSeleccionado ? "🚫 Desactivar" : "✅ Activar");
                 btnDesactivar.Tag = EstadoActivoSeleccionado ? "Desactivar" : "Activar";
                 TemaManager.AplicarTemaAControl(btnDesactivar);
             }
@@ -595,6 +629,11 @@ namespace Control_Gym.Capa_de_presentacion
             pnlOverlay.Visible = false;
             pnlFormulario.Visible = false;
             EvaluarEstadoBotones();
+            if (_mostrarBotonVolverPorDefecto && btnVolver != null)
+            {
+                btnVolver.Visible = true;
+                ReordenarLayoutFiltros();
+            }
             _inicializado = true;
         }
 
@@ -618,13 +657,13 @@ namespace Control_Gym.Capa_de_presentacion
                     _lblSinPermisoVer = new Label
                     {
                         Dock = DockStyle.Fill,
-                        TextAlign = ContentAlignment.MiddleCenter,
-                        Font = new Font("Segoe UI", 11F, FontStyle.Regular),
-                        Text = "🔒 Vista de registros oculta según los permisos de su rol.\n\nUtilice el botón '➕ Nuevo' en la barra superior para cargar un registro."
+                        TextAlign = ContentAlignment.MiddleCenter
                     };
                     pnlGrilla.Controls.Add(_lblSinPermisoVer);
                 }
 
+                _lblSinPermisoVer.Font = TemaManager.ObtenerFuenteEscalada(_lblSinPermisoVer, 0f, FontStyle.Regular);
+                _lblSinPermisoVer.SetTextoSanitizado("🔒 Vista de registros oculta según los permisos de su rol.\n\nUtilice el botón '➕ Nuevo' en la barra superior para cargar un registro.");
                 _lblSinPermisoVer.ForeColor = TemaManager.TextoSecundario;
                 _lblSinPermisoVer.Visible = true;
                 _lblSinPermisoVer.BringToFront();
@@ -708,24 +747,25 @@ namespace Control_Gym.Capa_de_presentacion
             }
             else
             {
-                btnGuardarModal.Visible = _validadoresVinculados.All(v => v.PuedeGuardar);
+                btnGuardarModal.Visible = true;
+                btnGuardarModal.Enabled = _validadoresVinculados.All(v => v.PuedeGuardar);
             }
         }
 
         protected virtual void AbrirModal(ModoOperacion modo, string titulo)
         {
             modoActual = modo;
-            lblTituloModal.Text = titulo;
+            lblTituloModal.SetTextoSanitizado(titulo);
 
             if (modo == ModoOperacion.Registrando)
             {
                 LimpiarFormularioModal();
-                btnGuardarModal.Text = "💾 Registrar";
+                btnGuardarModal.SetTextoSanitizado("💾 Registrar");
                 btnGuardarModal.Tag = "Exito";
             }
             else
             {
-                btnGuardarModal.Text = "💾 Guardar Cambios";
+                btnGuardarModal.SetTextoSanitizado("💾 Guardar Cambios");
                 btnGuardarModal.Tag = "Primario";
             }
 
@@ -737,19 +777,66 @@ namespace Control_Gym.Capa_de_presentacion
             btnEditar.Visible = false;
             btnEspecial.Visible = false;
 
-            int alturaContenido = 0;
+            pnlModalContenido.AutoScroll = false;
+            pnlModalContenido.AutoScrollPosition = Point.Empty;
+
+            pnlFormulario.PerformLayout();
+
+            // Permitir que el formulario hijo acomode sus controles
+            // antes de calcular el tamaño definitivo del modal.
+            PrepararControlesModalAntesDeMedir();
+
+            pnlFormulario.PerformLayout();
+            pnlModalContenido.PerformLayout();
+
+            // OJO: en este punto pnlFormulario esta dentro de pnlOverlay (oculto),
+            // por eso Control.Visible devuelve false en todos sus hijos. No filtrar por Visible.
+            int maxRight = 480;
+            int maxBottom = 220;
             foreach (Control ctrl in pnlModalContenido.Controls)
             {
-                int h = (ctrl.Dock == DockStyle.Fill) ? ctrl.PreferredSize.Height : ctrl.Height;
-                int bottomCtrl = ctrl.Top + h + ctrl.Margin.Bottom + 40;
-                if (bottomCtrl > alturaContenido) alturaContenido = bottomCtrl;
+                // Los controles con Dock=Fill todavia tienen el tamano viejo: se miden aparte.
+                if (ctrl.Dock == DockStyle.Fill) continue;
+                if (ctrl.Right > maxRight) maxRight = ctrl.Right;
+                if (ctrl.Bottom > maxBottom) maxBottom = ctrl.Bottom;
             }
 
-            int alturaMaximaPermitida = this.ClientSize.Height - 80;
-            pnlFormulario.Height = Math.Min(Math.Max(250, alturaContenido + pnlModalHeader.Height + pnlModalFooter.Height + 20), alturaMaximaPermitida);
+            int headerAlto = pnlModalHeader.Height;
+            int footerAlto = pnlModalFooter.Height;
+            int borde = pnlFormulario.BorderStyle != BorderStyle.None ? 2 : 0;
 
-            // Diferimos ShowDialog para que el override de AbrirModal en cada hijo
-            // termine de ejecutar _validador.ConfigurarModo(...) y la leyenda antes de mostrarlo.
+            TableLayoutPanel tlpModal = pnlModalContenido.Controls
+                .OfType<TableLayoutPanel>()
+                .FirstOrDefault(t => t.Dock == DockStyle.Fill);
+
+            if (tlpModal != null)
+            {
+                // Medir sin forzar 780 para que tome el ancho real de sus columnas
+                Size pref = tlpModal.GetPreferredSize(Size.Empty);
+                maxRight = Math.Max(maxRight, pref.Width);
+                maxBottom = Math.Max(maxBottom, pref.Height);
+            }
+
+            int anchoDeseado = maxRight + pnlModalContenido.Padding.Horizontal + borde + 24;
+            int altoDeseado = maxBottom + pnlModalContenido.Padding.Vertical + headerAlto + footerAlto + borde + 12;
+
+            Size minModal = ObtenerTamanoMinimoModal();
+            anchoDeseado = Math.Max(anchoDeseado, minModal.Width);  
+            altoDeseado = Math.Max(altoDeseado, Math.Min(minModal.Height, 440));
+
+            Rectangle areaVentana = ObtenerAreaDisponibleModal();
+
+            int maxAncho = Math.Max(480, areaVentana.Width - 48);
+            int maxAlto = Math.Max(360, areaVentana.Height - 48);
+
+            _anchoHostModal = Math.Min(anchoDeseado, maxAncho);
+            _altoHostModal = Math.Min(altoDeseado, maxAlto);
+
+            int contenidoClienteAncho = _anchoHostModal - borde - pnlModalContenido.Padding.Horizontal;
+            int contenidoClienteAlto = _altoHostModal - borde - headerAlto - footerAlto - pnlModalContenido.Padding.Vertical;
+
+            pnlModalContenido.AutoScroll = (maxRight > contenidoClienteAncho) || (maxBottom > contenidoClienteAlto);
+
             if (!_modalAbiertoOEnCola)
             {
                 _modalAbiertoOEnCola = true;
@@ -763,21 +850,14 @@ namespace Control_Gym.Capa_de_presentacion
 
             VincularValidadoresAutomaticamente();
 
-            if (_validadoresVinculados != null && _validadoresVinculados.Count > 0 && modoActual == ModoOperacion.Modificando)
-            {
-                btnGuardarModal.Visible = false;
-            }
-
             Form ventanaPadre = OverlayHelper.ObtenerVentanaPadre(this) ?? this;
-
-            Rectangle areaVentana = ventanaPadre.RectangleToScreen(ventanaPadre.ClientRectangle);
-            if (areaVentana.Width <= 0 || areaVentana.Height <= 0)
-            {
-                areaVentana = ventanaPadre.Bounds;
-            }
+            Rectangle areaVentana = ObtenerAreaDisponibleModal();
 
             _anchoModalOriginal = pnlFormulario.Width;
-            int altoModal = Math.Min(pnlFormulario.Height, Math.Max(250, areaVentana.Height - 40));
+            _altoModalOriginal = pnlFormulario.Height;
+
+            int anchoModal = _anchoHostModal > 0 ? _anchoHostModal : Math.Min(_anchoModalOriginal, areaVentana.Width - 48);
+            int altoModal = _altoHostModal > 0 ? _altoHostModal : Math.Min(_altoModalOriginal, areaVentana.Height - 48);
 
             _formOverlay = OverlayHelper.CrearOverlay(this);
 
@@ -787,9 +867,10 @@ namespace Control_Gym.Capa_de_presentacion
                 FormBorderStyle = FormBorderStyle.None,
                 ShowInTaskbar = false,
                 StartPosition = FormStartPosition.Manual,
-                Size = new Size(_anchoModalOriginal, altoModal),
+                BackColor = pnlFormulario.BackColor,
+                Size = new Size(anchoModal, altoModal),
                 Location = new Point(
-                    areaVentana.Left + (areaVentana.Width - _anchoModalOriginal) / 2,
+                    areaVentana.Left + (areaVentana.Width - anchoModal) / 2,
                     areaVentana.Top + (areaVentana.Height - altoModal) / 2
                 )
             };
@@ -801,12 +882,21 @@ namespace Control_Gym.Capa_de_presentacion
 
             _formModalHost.Shown += (s, e) =>
             {
+                pnlFormulario.PerformLayout();
+
+                // Ajustar el panel al ancho real del formulario.
+                if (this is FrmPerfiles perfiles)
+                    perfiles.AjustarPanelContenidoAlAnchoDelModal();
+
+                pnlModalContenido.PerformLayout();
+
+                RecalcularScrollModalConViewportReal();
+
                 if (_validadoresVinculados != null && modoActual == ModoOperacion.Modificando)
                 {
                     foreach (var val in _validadoresVinculados)
                         val.ConfirmarEstadoInicialEdicion();
                 }
-
                 SincronizarBotonGuardarConValidadores();
             };
 
@@ -854,6 +944,7 @@ namespace Control_Gym.Capa_de_presentacion
 
                 pnlFormulario.Dock = DockStyle.None;
                 if (_anchoModalOriginal > 0) pnlFormulario.Width = _anchoModalOriginal;
+                if (_altoModalOriginal > 0) pnlFormulario.Height = _altoModalOriginal;
                 pnlFormulario.Visible = false;
                 pnlOverlay.Visible = false;
 
@@ -1207,7 +1298,7 @@ namespace Control_Gym.Capa_de_presentacion
 
             if (!requierePaginar) return;
 
-            lblInfoPaginacion.Text = $"Página {_paginaActual} de {_totalPaginas}  •  ({_totalRegistros} {EntidadFiltro})";
+            lblInfoPaginacion.SetTextoSanitizado($"Página {_paginaActual} de {_totalPaginas}  •  ({_totalRegistros} {EntidadFiltro})");
             btnPaginaPrimera.Enabled = _paginaActual > 1;
             btnPaginaAnterior.Enabled = _paginaActual > 1;
             btnPaginaSiguiente.Enabled = _paginaActual < _totalPaginas;
@@ -1254,5 +1345,105 @@ namespace Control_Gym.Capa_de_presentacion
 
         protected virtual bool ValidarCamposModal() => true;
         protected virtual bool CargarDatosDeFilaSeleccionada() => true;
+
+        private bool EsPantallaChica()
+        {
+            int anchoReferencia = this.ClientSize.Width > 0 ? this.ClientSize.Width : (this.Parent?.ClientSize.Width ?? 1366);
+            int altoReferencia = this.ClientSize.Height > 0 ? this.ClientSize.Height : (this.Parent?.ClientSize.Height ?? 768);
+            return anchoReferencia < 1180 || altoReferencia < 680;
+        }
+
+        internal void ConfigurarBotonVolver(bool visible, EventHandler onClick = null)
+        {
+            if (btnVolver == null) return;
+
+            _mostrarBotonVolverPorDefecto = visible;
+
+            if (onClick != null)
+            {
+                btnVolver.Click -= onClick;
+                btnVolver.Click += onClick;
+            }
+
+            btnVolver.Visible = visible;
+            ReordenarLayoutFiltros();
+        }
+
+        protected virtual void PrepararControlesModalAntesDeMedir()
+        {
+        }
+
+        private Rectangle ObtenerAreaDisponibleModal()
+        {
+            Form formularioRaiz = this;
+
+            // Subir hasta el formulario principal.
+            while (formularioRaiz.ParentForm != null)
+                formularioRaiz = formularioRaiz.ParentForm;
+
+            while (formularioRaiz.Owner != null)
+                formularioRaiz = formularioRaiz.Owner;
+
+            Rectangle areaFormulario =
+                formularioRaiz.RectangleToScreen(
+                    formularioRaiz.ClientRectangle
+                );
+
+            Rectangle areaPantalla =
+                Screen.FromControl(formularioRaiz).WorkingArea;
+
+            Rectangle areaDisponible =
+                Rectangle.Intersect(areaFormulario, areaPantalla);
+
+            if (areaDisponible.Width <= 0 || areaDisponible.Height <= 0)
+                return areaPantalla;
+
+            return areaDisponible;
+        }
+
+        protected void RecalcularScrollModalConViewportReal()
+        {
+            if (pnlModalContenido == null)
+                return;
+
+            pnlModalContenido.AutoScroll = false;
+            pnlModalContenido.AutoScrollMinSize = Size.Empty;
+            pnlModalContenido.AutoScrollPosition = Point.Empty;
+
+            pnlModalContenido.PerformLayout();
+
+            int maxRight = 0;
+            int maxBottom = 0;
+
+            foreach (Control ctrl in pnlModalContenido.Controls)
+            {
+                if (!ctrl.Visible || ctrl.Dock == DockStyle.Fill)
+                    continue;
+
+                maxRight = Math.Max(
+                    maxRight,
+                    ctrl.Right + ctrl.Margin.Right
+                );
+
+                maxBottom = Math.Max(
+                    maxBottom,
+                    ctrl.Bottom + ctrl.Margin.Bottom
+                );
+            }
+
+            int anchoDisponible =
+                pnlModalContenido.ClientSize.Width -
+                pnlModalContenido.Padding.Horizontal;
+
+            int altoDisponible =
+                pnlModalContenido.ClientSize.Height -
+                pnlModalContenido.Padding.Vertical;
+
+            pnlModalContenido.AutoScroll =
+                maxRight > anchoDisponible ||
+                maxBottom > altoDisponible;
+
+            pnlModalContenido.PerformLayout();
+        }
     }
 }

@@ -1,5 +1,5 @@
 ﻿using Control_Gym.Capa_de_datos;
-using Control_Gym.CkasesAuxiliares;
+using Control_Gym.ClasesAuxiliares;
 using System;
 using System.ComponentModel;
 using System.Drawing;
@@ -28,6 +28,10 @@ namespace Control_Gym.Capa_de_presentacion
         private readonly System.Windows.Forms.Timer _timerBusquedaDni = new System.Windows.Forms.Timer { Interval = 1100 };
 
         private readonly System.Windows.Forms.Timer _timerEscaneo = new System.Windows.Forms.Timer { Interval = 20 };
+        private bool _esperandoFinBarridoBiometrico = false;
+        private bool _tieneResultadoBiometricoPendiente = false;
+        private int? _idSocioPendiente = null;
+        private string _errorVerificacionPendiente = null;
         private double _faseEscaneo = 0; // 0.0 -> 1.0 baja | 1.0 -> 2.0 sube
         private int _lineaEscaneoY = 2;
         private bool _estaEscaneando = false;
@@ -89,6 +93,11 @@ namespace Control_Gym.Capa_de_presentacion
                     _estaEscaneando = false;
                     _timerEscaneo.Stop();
                     picFPImg.Invalidate();
+
+                    if (_esperandoFinBarridoBiometrico && _tieneResultadoBiometricoPendiente)
+                    {
+                        AplicarResultadoVerificacionPendiente();
+                    }
                     return;
                 }
 
@@ -152,6 +161,8 @@ namespace Control_Gym.Capa_de_presentacion
                 lblInstruccion.Text = modoTeclado ? "⌨️ INGRESE SU DOCUMENTO :" : "👆 COLOQUE SU HUELLA :";
 
                 LimpiarLabels();
+
+                AplicarEscalaAdaptativaAcceso();
             }
             catch (Exception ex)
             {
@@ -348,7 +359,7 @@ namespace Control_Gym.Capa_de_presentacion
                     g.FillEllipse(brush, 15, 15, 120, 120);
                 }
 
-                using (Font font = new Font(TemaManager.ObtenerFuente().FontFamily, 36, FontStyle.Bold))
+                using (Font font = TemaManager.ObtenerFuenteEscalada(picPerfil, 26f, FontStyle.Bold))
                 {
                     SizeF textSize = g.MeasureString(iniciales, font);
                     float x = (150 - textSize.Width) / 2;
@@ -365,7 +376,7 @@ namespace Control_Gym.Capa_de_presentacion
             {
                 lblEstadoAcceso.BackColor = Color.FromArgb(220, 38, 38);
                 lblEstadoAcceso.ForeColor = Color.White;
-                lblEstadoAcceso.Text = mensajeForzado;
+                lblEstadoAcceso.SetTextoSanitizado(mensajeForzado);
                 EstablecerEstadoMarcoHuella("denegado");
 
                 if (mensajeForzado.Contains("NO ENCONTRAD")) EmitirVoz("Socio no encontrado.");
@@ -379,7 +390,7 @@ namespace Control_Gym.Capa_de_presentacion
             {
                 lblEstadoAcceso.BackColor = Color.FromArgb(220, 38, 38);
                 lblEstadoAcceso.ForeColor = Color.White;
-                lblEstadoAcceso.Text = "⛔ ACCESO DENEGADO\n(YA INGRESÓ HOY)";
+                lblEstadoAcceso.SetTextoSanitizado("⛔ ACCESO DENEGADO\n(YA INGRESÓ HOY)");
                 EstablecerEstadoMarcoHuella("denegado");
                 PlayEmbeddedSound("error");
                 EmitirVoz($"Acceso denegado. {nombreCorto}, ya registraste tu ingreso del día de hoy.");
@@ -390,7 +401,7 @@ namespace Control_Gym.Capa_de_presentacion
             {
                 lblEstadoAcceso.BackColor = Color.FromArgb(22, 163, 74);
                 lblEstadoAcceso.ForeColor = Color.White;
-                lblEstadoAcceso.Text = "✅ ACCESO\nPERMITIDO";
+                lblEstadoAcceso.SetTextoSanitizado("✅ ACCESO\nPERMITIDO");
                 EstablecerEstadoMarcoHuella("permitido");
                 PlayEmbeddedSound("exito");
                 EmitirVoz($"Acceso permitido. Bienvenido {nombreCorto}, le quedan {diasRestantes} días.");
@@ -399,7 +410,7 @@ namespace Control_Gym.Capa_de_presentacion
             {
                 lblEstadoAcceso.BackColor = Color.FromArgb(245, 158, 11);
                 lblEstadoAcceso.ForeColor = Color.White;
-                lblEstadoAcceso.Text = "⚠️ ACCESO\n(CUOTA PRÓXIMA A VENCER)";
+                lblEstadoAcceso.SetTextoSanitizado("⚠️ ACCESO\n(CUOTA PRÓXIMA A VENCER)");
                 EstablecerEstadoMarcoHuella("alerta");
                 PlayEmbeddedSound("exito");
                 EmitirVoz($"Acceso permitido. Bienvenido {nombreCorto}. Atención, su cuota vence en {diasRestantes} {(diasRestantes == 1 ? "día" : "días")}.");
@@ -408,7 +419,7 @@ namespace Control_Gym.Capa_de_presentacion
             {
                 lblEstadoAcceso.BackColor = Color.FromArgb(220, 38, 38);
                 lblEstadoAcceso.ForeColor = Color.White;
-                lblEstadoAcceso.Text = "ACCESO DENEGADO\n(CUOTA VENCIDA)";
+                lblEstadoAcceso.SetTextoSanitizado("ACCESO DENEGADO\n(CUOTA VENCIDA)");
                 EstablecerEstadoMarcoHuella("denegado");
                 PlayEmbeddedSound("error");
                 EmitirVoz($"Acceso denegado. Lo siento {nombreCorto}, su cuota está vencida.");
@@ -417,13 +428,14 @@ namespace Control_Gym.Capa_de_presentacion
 
         private void LimpiarLabels()
         {
+            LimpiarEstadoVerificacionPendiente();
             timer1.Stop();
 
-            lblNombreCompleto.Text = "⏳ ESPERANDO\nSOCIO...";
-            lblInicio.Text = "--/--";
-            lblFin.Text = "--/--";
-            lblDiasRestantes.Text = "-";
-            lblValorTipoMembresia.Text = "---";
+            lblNombreCompleto.SetTextoSanitizado("⏳ ESPERANDO\nSOCIO...");
+            lblInicio.SetTextoSanitizado("--/--");
+            lblFin.SetTextoSanitizado("--/--");
+            lblDiasRestantes.SetTextoSanitizado("-");
+            lblValorTipoMembresia.SetTextoSanitizado("---");
 
             AsignarImagenPictureBox(picFPImg, null);
             AsignarImagenPictureBox(picPerfil, DibujarAvatarEnEspera());
@@ -432,7 +444,7 @@ namespace Control_Gym.Capa_de_presentacion
 
             lblEstadoAcceso.BackColor = Color.FromArgb(71, 85, 105);
             lblEstadoAcceso.ForeColor = Color.White;
-            lblEstadoAcceso.Text = "💤 SISTEMA EN ESPERA";
+            lblEstadoAcceso.SetTextoSanitizado("💤 SISTEMA EN ESPERA");
         }
 
         private void timer1_Tick(object sender, EventArgs e)
@@ -607,6 +619,11 @@ namespace Control_Gym.Capa_de_presentacion
                         return;
                     }
                     timer1.Stop();
+                    _tieneResultadoBiometricoPendiente = false;
+                    _idSocioPendiente = null;
+                    _errorVerificacionPendiente = null;
+                    _esperandoFinBarridoBiometrico = true;
+
                     AsignarImagenPictureBox(picFPImg, imagen);
                     EstablecerEstadoMarcoHuella("escaneando");
                     return;
@@ -710,29 +727,19 @@ namespace Control_Gym.Capa_de_presentacion
         {
             EjecutarEnUi(() =>
             {
-                if (!EstaActivoEnPantalla()) return;
-
-                try
+                if (!EstaActivoEnPantalla())
                 {
-                    if (idSocioEncontrado.HasValue)
-                    {
-                        InfoAccesoSocio info = _chequeoRepositorio.ObtenerEstadoAccesoPorId(idSocioEncontrado.Value);
-                        if (info != null)
-                        {
-                            EvaluarYMostrarAcceso(info);
-                            return;
-                        }
-                    }
-
-                    LimpiarLabels();
-                    ActualizarEstadoAcceso(-1, "❌ HUELLA\nNO ENCONTRADA");
-                    PlayEmbeddedSound("error");
-                    timer1.Stop();
-                    timer1.Start();
+                    LimpiarEstadoVerificacionPendiente();
+                    return;
                 }
-                catch (Exception ex)
+
+                _idSocioPendiente = idSocioEncontrado;
+                _errorVerificacionPendiente = null;
+                _tieneResultadoBiometricoPendiente = true;
+
+                if (!_estaEscaneando || !_esperandoFinBarridoBiometrico)
                 {
-                    MessageBox.Show($"🚨 Error en verificación: {ex.Message}");
+                    AplicarResultadoVerificacionPendiente();
                 }
             });
         }
@@ -750,6 +757,7 @@ namespace Control_Gym.Capa_de_presentacion
             _estaEscaneando = false;
             _timerEscaneo.Stop();
             timer1.Stop();
+            LimpiarEstadoVerificacionPendiente();
             GestorBiometrico.Instancia.PausarSiNoEstaEnSocio();
         }
 
@@ -760,6 +768,7 @@ namespace Control_Gym.Capa_de_presentacion
                 _estaEscaneando = false;
                 _timerEscaneo.Stop();
                 timer1.Stop();
+                LimpiarEstadoVerificacionPendiente();
                 GestorBiometrico.Instancia.PausarSiNoEstaEnSocio();
                 return;
             }
@@ -772,6 +781,8 @@ namespace Control_Gym.Capa_de_presentacion
 
             LimpiarLabels();
             if (txtDni.Visible) FocalizarInputDni();
+
+            AplicarEscalaAdaptativaAcceso();
         }
 
         public void ActivarVerificacionSiCorresponde()
@@ -819,6 +830,7 @@ namespace Control_Gym.Capa_de_presentacion
             _timerEscaneo.Stop();
             _timerEscaneo.Dispose();
 
+            LimpiarEstadoVerificacionPendiente();
             DesuscribirEventosBiometricos();
 
             try
@@ -842,6 +854,100 @@ namespace Control_Gym.Capa_de_presentacion
                 return false;
 
             return true;
+        }
+
+        private void AplicarResultadoVerificacionPendiente()
+        {
+            int? idSocioEncontrado = _idSocioPendiente;
+            string errorMsg = _errorVerificacionPendiente;
+            LimpiarEstadoVerificacionPendiente();
+
+            try
+            {
+                if (!string.IsNullOrEmpty(errorMsg))
+                {
+                    MessageBox.Show($"🚨 Error en verificación: {errorMsg}");
+                    return;
+                }
+
+                if (idSocioEncontrado.HasValue)
+                {
+                    InfoAccesoSocio info = _chequeoRepositorio.ObtenerEstadoAccesoPorId(idSocioEncontrado.Value);
+                    if (info != null)
+                    {
+                        EvaluarYMostrarAcceso(info);
+                        return;
+                    }
+                }
+
+                LimpiarLabels();
+                ActualizarEstadoAcceso(-1, "❌ HUELLA\nNO ENCONTRADA");
+                PlayEmbeddedSound("error");
+                timer1.Stop();
+                timer1.Start();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"🚨 Error en verificación: {ex.Message}");
+            }
+        }
+
+        private void LimpiarEstadoVerificacionPendiente()
+        {
+            _esperandoFinBarridoBiometrico = false;
+            _tieneResultadoBiometricoPendiente = false;
+            _idSocioPendiente = null;
+            _errorVerificacionPendiente = null;
+        }
+
+        public void AplicarEscalaAdaptativaAcceso()
+        {
+            if (this.IsDisposed) return;
+
+            bool pantallaBaja = this.Height < 620 || this.Width < 1060;
+            float deltaPantalla = pantallaBaja ? -2f : 0f;
+
+            lblTituloTop.Font = TemaManager.ObtenerFuenteEscalada(lblTituloTop, deltaPantalla, FontStyle.Bold);
+            lblTituloDatos.Font = TemaManager.ObtenerFuenteEscalada(lblTituloDatos, deltaPantalla, FontStyle.Bold);
+            lblTituloEstado.Font = TemaManager.ObtenerFuenteEscalada(lblTituloEstado, deltaPantalla, FontStyle.Bold);
+
+            lblInstruccion.Font = TemaManager.ObtenerFuenteEscalada(lblInstruccion, pantallaBaja ? -6f : 0f, FontStyle.Bold);
+            lblNombreCompleto.Font = TemaManager.ObtenerFuenteEscalada(lblNombreCompleto, pantallaBaja ? -4f : 0f, FontStyle.Bold);
+            lblEstadoAcceso.Font = TemaManager.ObtenerFuenteEscalada(lblEstadoAcceso, pantallaBaja ? -6f : 0f, FontStyle.Bold);
+
+            label2.Font = TemaManager.ObtenerFuenteEscalada(label2, deltaPantalla, FontStyle.Regular);
+            label3.Font = TemaManager.ObtenerFuenteEscalada(label3, deltaPantalla, FontStyle.Regular);
+            label4.Font = TemaManager.ObtenerFuenteEscalada(label4, deltaPantalla, FontStyle.Bold);
+            lblTipoMembresia.Font = TemaManager.ObtenerFuenteEscalada(lblTipoMembresia, deltaPantalla, FontStyle.Regular);
+
+            lblInicio.Font = TemaManager.ObtenerFuenteEscalada(lblInicio, deltaPantalla, FontStyle.Bold);
+            lblFin.Font = TemaManager.ObtenerFuenteEscalada(lblFin, deltaPantalla, FontStyle.Bold);
+            lblDiasRestantes.Font = TemaManager.ObtenerFuenteEscalada(lblDiasRestantes, deltaPantalla, FontStyle.Bold);
+            lblValorTipoMembresia.Font = TemaManager.ObtenerFuenteEscalada(lblValorTipoMembresia, deltaPantalla, FontStyle.Bold);
+
+            int altoDisponible = Math.Max(78, pnlInputContenedor.ClientSize.Height - 12);
+            int ladoHuella = Math.Min(150, pantallaBaja ? Math.Min(110, altoDisponible) : altoDisponible);
+            pnlBordeHuella.Size = new Size(ladoHuella, ladoHuella);
+            pnlBordeHuella.Location = new Point(10, Math.Max(4, (pnlInputContenedor.ClientSize.Height - ladoHuella) / 2));
+
+            int ladoPerfil = pantallaBaja ? 96 : 130;
+            picPerfil.Size = new Size(ladoPerfil, ladoPerfil);
+            pnlSocioTop.Height = Math.Max(115, ladoPerfil + 24);
+            lblNombreCompleto.SetBounds(picPerfil.Right + 14, 12, Math.Max(120, pnlSocioTop.Width - picPerfil.Right - 24), pnlSocioTop.Height - 24);
+
+            foreach (Control c in tlpSocioDetalles.Controls)
+            {
+                if (c is Label l)
+                {
+                    l.AutoSize = false;
+                    l.Dock = DockStyle.Fill;
+                    l.TextAlign = (l == label2 || l == label3 || l == label4 || l == lblTipoMembresia)
+                        ? ContentAlignment.MiddleRight
+                        : ContentAlignment.MiddleLeft;
+                }
+            }
+
+            CompatibilidadUI.SanitizarControlesRecursivo(this);
         }
     }
 }

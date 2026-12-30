@@ -101,27 +101,41 @@ namespace Control_Gym.Capa_de_presentacion
             }
         }
 
-        public static void MostrarPanelConOverlay(Control origen, Panel panelModal, Control controlFocoInicial = null, double opacidad = 0.95)
+        public static void MostrarPanelConOverlay(Control origen, Panel panelModal, Control controlFocoInicial = null, double opacidad = 0.95, bool usarTamanoPreferido = true)
         {
             if (panelModal == null) return;
 
             Control padreOriginal = panelModal.Parent;
             Point ubicacionOriginal = panelModal.Location;
+            Size tamanoOriginal = panelModal.Size;
             DockStyle dockOriginal = panelModal.Dock;
+            bool autoScrollOriginal = panelModal.AutoScroll;
 
             Form overlay = CrearOverlay(origen, opacidad);
+            int anchoRequerido = usarTamanoPreferido
+                ? Math.Max(panelModal.Width, panelModal.PreferredSize.Width)
+                : panelModal.Width;
+            int altoRequerido = usarTamanoPreferido
+                ? Math.Max(panelModal.Height, panelModal.PreferredSize.Height)
+                : panelModal.Height;
+
+            int margen = 24;
+            int anchoHost = Math.Min(panelModal.Width, Math.Max(420, overlay.Width - margen));
+            int altoHost = Math.Min(panelModal.Height, Math.Max(380, overlay.Height - margen));
+
             using (var hostModal = new Form())
             {
                 hostModal.AutoScaleMode = AutoScaleMode.None;
                 hostModal.FormBorderStyle = FormBorderStyle.None;
                 hostModal.ShowInTaskbar = false;
                 hostModal.StartPosition = FormStartPosition.Manual;
-                hostModal.ClientSize = panelModal.Size;
+                hostModal.ClientSize = new Size(anchoHost, altoHost);
                 hostModal.BackColor = panelModal.BackColor;
                 hostModal.KeyPreview = true;
+                hostModal.AutoScroll = (anchoRequerido > anchoHost) || (altoRequerido > altoHost);
                 hostModal.Location = new Point(
-                    overlay.Left + Math.Max(0, (overlay.Width - panelModal.Width) / 2),
-                    overlay.Top + Math.Max(0, (overlay.Height - panelModal.Height) / 2)
+                    overlay.Left + Math.Max(0, (overlay.Width - anchoHost) / 2),
+                    overlay.Top + Math.Max(0, (overlay.Height - altoHost) / 2)
                 );
 
                 hostModal.KeyDown += (s, e) =>
@@ -133,6 +147,7 @@ namespace Control_Gym.Capa_de_presentacion
                     }
                 };
 
+                panelModal.AutoScroll = false;
                 panelModal.Dock = DockStyle.Fill;
                 panelModal.Visible = true;
                 panelModal.Enabled = true;
@@ -140,6 +155,10 @@ namespace Control_Gym.Capa_de_presentacion
 
                 hostModal.Shown += (s, e) =>
                 {
+                    // Por si el tema u otro ayudante reactivó el scroll del panel al acoplarlo.
+                    panelModal.AutoScrollMinSize = Size.Empty;
+                    panelModal.AutoScroll = false;
+
                     if (controlFocoInicial != null && controlFocoInicial.CanFocus)
                         controlFocoInicial.Focus();
                 };
@@ -153,6 +172,8 @@ namespace Control_Gym.Capa_de_presentacion
                     hostModal.Controls.Remove(panelModal);
                     panelModal.Visible = false;
                     panelModal.Dock = dockOriginal;
+                    panelModal.AutoScroll = autoScrollOriginal;
+                    panelModal.Size = tamanoOriginal;
                     panelModal.Location = ubicacionOriginal;
                     if (padreOriginal != null && !padreOriginal.IsDisposed)
                     {

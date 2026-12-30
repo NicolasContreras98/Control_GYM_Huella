@@ -83,12 +83,19 @@
             this.pnlModalContenido.SuspendLayout();
             this.pnlModalFooter.SuspendLayout();
             this.pnlOverlay.SuspendLayout();
+            this.pnlPaginacion.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picFoto)).BeginInit();
             this.SuspendLayout();
             // 
             // lblTituloModulo
             // 
+            this.lblTituloModulo.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold);
+            this.lblTituloModulo.Size = new System.Drawing.Size(253, 55);
             this.lblTituloModulo.Text = "👤 GESTIÓN DE PERFILES";
+            // 
+            // pnlFormulario
+            // 
+            this.pnlFormulario.Location = new System.Drawing.Point(114, 75);
             // 
             // pnlModalContenido
             // 
@@ -124,13 +131,42 @@
             this.pnlModalContenido.Controls.Add(this.picFoto);
             this.pnlModalContenido.Controls.Add(this.btnCargarFoto);
             // 
+            // pnlOverlay
+            // 
+            this.pnlOverlay.Size = new System.Drawing.Size(783, 600);
+            // 
+            // pnlPaginacion
+            // 
+            this.pnlPaginacion.Location = new System.Drawing.Point(0, 459);
+            this.pnlPaginacion.Size = new System.Drawing.Size(505, 36);
+            // 
+            // cmbPerfil
+            // 
+            this.cmbPerfil.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPerfil.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.cmbPerfil.Location = new System.Drawing.Point(338, 102);
+            this.cmbPerfil.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.cmbPerfil.Name = "cmbPerfil";
+            this.cmbPerfil.Size = new System.Drawing.Size(136, 25);
+            this.cmbPerfil.TabIndex = 12;
+            // 
+            // cmbPrefijoPais
+            // 
+            this.cmbPrefijoPais.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPrefijoPais.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.cmbPrefijoPais.Location = new System.Drawing.Point(15, 102);
+            this.cmbPrefijoPais.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.cmbPrefijoPais.Name = "cmbPrefijoPais";
+            this.cmbPrefijoPais.Size = new System.Drawing.Size(73, 25);
+            this.cmbPrefijoPais.TabIndex = 8;
+            // 
             // txtDni
             // 
             this.txtDni.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.txtDni.Location = new System.Drawing.Point(20, 45);
-            this.txtDni.MaxLength = 20;
+            this.txtDni.Location = new System.Drawing.Point(15, 37);
+            this.txtDni.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.txtDni.Name = "txtDni";
-            this.txtDni.Size = new System.Drawing.Size(150, 30);
+            this.txtDni.Size = new System.Drawing.Size(114, 25);
             this.txtDni.TabIndex = 1;
             this.txtDni.TextMaskFormat = System.Windows.Forms.MaskFormat.ExcludePromptAndLiterals;
             this.txtDni.Click += new System.EventHandler(this.TxtDni_Click);
@@ -141,37 +177,31 @@
             // txtNombre
             // 
             this.txtNombre.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.txtNombre.Location = new System.Drawing.Point(190, 45);
+            this.txtNombre.Location = new System.Drawing.Point(142, 37);
+            this.txtNombre.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.txtNombre.Name = "txtNombre";
-            this.txtNombre.Size = new System.Drawing.Size(240, 30);
+            this.txtNombre.Size = new System.Drawing.Size(181, 25);
             this.txtNombre.TabIndex = 4;
             this.txtNombre.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.TxtNombre_KeyPress);
             // 
             // txtApellido
             // 
             this.txtApellido.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.txtApellido.Location = new System.Drawing.Point(450, 45);
+            this.txtApellido.Location = new System.Drawing.Point(338, 37);
+            this.txtApellido.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.txtApellido.Name = "txtApellido";
-            this.txtApellido.Size = new System.Drawing.Size(240, 30);
+            this.txtApellido.Size = new System.Drawing.Size(181, 25);
             this.txtApellido.TabIndex = 6;
             this.txtApellido.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.TxtApellido_KeyPress);
-            // 
-            // cmbPrefijoPais
-            // 
-            this.cmbPrefijoPais.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbPrefijoPais.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.cmbPrefijoPais.Location = new System.Drawing.Point(20, 125);
-            this.cmbPrefijoPais.Name = "cmbPrefijoPais";
-            this.cmbPrefijoPais.Size = new System.Drawing.Size(96, 31);
-            this.cmbPrefijoPais.TabIndex = 8;
             // 
             // txtTelefono
             // 
             this.txtTelefono.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.txtTelefono.Location = new System.Drawing.Point(120, 125);
+            this.txtTelefono.Location = new System.Drawing.Point(90, 102);
+            this.txtTelefono.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.txtTelefono.MaxLength = 13;
             this.txtTelefono.Name = "txtTelefono";
-            this.txtTelefono.Size = new System.Drawing.Size(120, 30);
+            this.txtTelefono.Size = new System.Drawing.Size(91, 25);
             this.txtTelefono.TabIndex = 9;
             this.txtTelefono.Enter += new System.EventHandler(this.TxtTelefono_Enter);
             this.txtTelefono.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.TxtTelefono_KeyPress);
@@ -180,35 +210,60 @@
             // 
             this.dtpFechNacPerfil.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.dtpFechNacPerfil.Format = System.Windows.Forms.DateTimePickerFormat.Short;
-            this.dtpFechNacPerfil.Location = new System.Drawing.Point(252, 125);
+            this.dtpFechNacPerfil.Location = new System.Drawing.Point(189, 102);
+            this.dtpFechNacPerfil.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.dtpFechNacPerfil.Name = "dtpFechNacPerfil";
-            this.dtpFechNacPerfil.Size = new System.Drawing.Size(185, 30);
+            this.dtpFechNacPerfil.Size = new System.Drawing.Size(140, 25);
             this.dtpFechNacPerfil.TabIndex = 10;
-            // 
-            // cmbPerfil
-            // 
-            this.cmbPerfil.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbPerfil.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.cmbPerfil.Location = new System.Drawing.Point(450, 125);
-            this.cmbPerfil.Name = "cmbPerfil";
-            this.cmbPerfil.Size = new System.Drawing.Size(180, 31);
-            this.cmbPerfil.TabIndex = 12;
             // 
             // txtDomicilio
             // 
             this.txtDomicilio.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.txtDomicilio.Location = new System.Drawing.Point(20, 205);
+            this.txtDomicilio.Location = new System.Drawing.Point(15, 167);
+            this.txtDomicilio.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.txtDomicilio.Name = "txtDomicilio";
-            this.txtDomicilio.Size = new System.Drawing.Size(320, 30);
+            this.txtDomicilio.Size = new System.Drawing.Size(241, 25);
             this.txtDomicilio.TabIndex = 15;
             // 
             // txtEmail
             // 
             this.txtEmail.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.txtEmail.Location = new System.Drawing.Point(360, 205);
+            this.txtEmail.Location = new System.Drawing.Point(270, 167);
+            this.txtEmail.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.txtEmail.Name = "txtEmail";
-            this.txtEmail.Size = new System.Drawing.Size(330, 30);
+            this.txtEmail.Size = new System.Drawing.Size(248, 25);
             this.txtEmail.TabIndex = 17;
+            // 
+            // txtContraseña
+            // 
+            this.txtContraseña.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.txtContraseña.Location = new System.Drawing.Point(15, 228);
+            this.txtContraseña.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtContraseña.Name = "txtContraseña";
+            this.txtContraseña.Size = new System.Drawing.Size(212, 25);
+            this.txtContraseña.TabIndex = 23;
+            this.txtContraseña.UseSystemPasswordChar = true;
+            // 
+            // txtContraseñaActual
+            // 
+            this.txtContraseñaActual.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.txtContraseñaActual.Location = new System.Drawing.Point(15, 259);
+            this.txtContraseñaActual.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtContraseñaActual.Name = "txtContraseñaActual";
+            this.txtContraseñaActual.Size = new System.Drawing.Size(212, 25);
+            this.txtContraseñaActual.TabIndex = 21;
+            this.txtContraseñaActual.UseSystemPasswordChar = true;
+            this.txtContraseñaActual.Visible = false;
+            // 
+            // txtConfirmarContraseña
+            // 
+            this.txtConfirmarContraseña.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.txtConfirmarContraseña.Location = new System.Drawing.Point(15, 280);
+            this.txtConfirmarContraseña.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtConfirmarContraseña.Name = "txtConfirmarContraseña";
+            this.txtConfirmarContraseña.Size = new System.Drawing.Size(241, 25);
+            this.txtConfirmarContraseña.TabIndex = 26;
+            this.txtConfirmarContraseña.UseSystemPasswordChar = true;
             // 
             // btnCambiarMiPass
             // 
@@ -216,9 +271,10 @@
             this.btnCambiarMiPass.FlatAppearance.BorderSize = 0;
             this.btnCambiarMiPass.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnCambiarMiPass.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnCambiarMiPass.Location = new System.Drawing.Point(20, 255);
+            this.btnCambiarMiPass.Location = new System.Drawing.Point(15, 207);
+            this.btnCambiarMiPass.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnCambiarMiPass.Name = "btnCambiarMiPass";
-            this.btnCambiarMiPass.Size = new System.Drawing.Size(320, 34);
+            this.btnCambiarMiPass.Size = new System.Drawing.Size(240, 28);
             this.btnCambiarMiPass.TabIndex = 18;
             this.btnCambiarMiPass.Tag = "Primario";
             this.btnCambiarMiPass.Text = "🔑 Cambiar mi contraseña";
@@ -226,103 +282,76 @@
             this.btnCambiarMiPass.Visible = false;
             this.btnCambiarMiPass.Click += new System.EventHandler(this.BtnCambiarMiPass_Click);
             // 
-            // lblInfoSeguridadPass
-            // 
-            this.lblInfoSeguridadPass.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Italic);
-            this.lblInfoSeguridadPass.Location = new System.Drawing.Point(20, 260);
-            this.lblInfoSeguridadPass.Name = "lblInfoSeguridadPass";
-            this.lblInfoSeguridadPass.Size = new System.Drawing.Size(320, 68);
-            this.lblInfoSeguridadPass.TabIndex = 19;
-            this.lblInfoSeguridadPass.Text = "🔒 Seguridad de acceso:";
-            this.lblInfoSeguridadPass.Visible = false;
-            // 
-            // lblContraseñaActual
-            // 
-            this.lblContraseñaActual.AutoSize = true;
-            this.lblContraseñaActual.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.lblContraseñaActual.Location = new System.Drawing.Point(20, 296);
-            this.lblContraseñaActual.Name = "lblContraseñaActual";
-            this.lblContraseñaActual.Size = new System.Drawing.Size(173, 21);
-            this.lblContraseñaActual.TabIndex = 20;
-            this.lblContraseñaActual.Text = "🔒 Contraseña actual:";
-            this.lblContraseñaActual.Visible = false;
-            // 
-            // txtContraseñaActual
-            // 
-            this.txtContraseñaActual.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.txtContraseñaActual.Location = new System.Drawing.Point(20, 319);
-            this.txtContraseñaActual.Name = "txtContraseñaActual";
-            this.txtContraseñaActual.Size = new System.Drawing.Size(282, 30);
-            this.txtContraseñaActual.TabIndex = 21;
-            this.txtContraseñaActual.UseSystemPasswordChar = true;
-            this.txtContraseñaActual.Visible = false;
-            // 
-            // txtContraseña
-            // 
-            this.txtContraseña.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.txtContraseña.Location = new System.Drawing.Point(20, 280);
-            this.txtContraseña.Name = "txtContraseña";
-            this.txtContraseña.Size = new System.Drawing.Size(282, 30);
-            this.txtContraseña.TabIndex = 23;
-            this.txtContraseña.UseSystemPasswordChar = true;
-            this.txtContraseña.Visible = true;
-            // 
             // btnVerPass
             // 
             this.btnVerPass.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnVerPass.FlatAppearance.BorderSize = 0;
             this.btnVerPass.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnVerPass.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.btnVerPass.Location = new System.Drawing.Point(306, 280);
+            this.btnVerPass.Location = new System.Drawing.Point(230, 228);
+            this.btnVerPass.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnVerPass.Name = "btnVerPass";
-            this.btnVerPass.Size = new System.Drawing.Size(34, 30);
+            this.btnVerPass.Size = new System.Drawing.Size(26, 24);
             this.btnVerPass.TabIndex = 24;
             this.btnVerPass.Tag = "Secundario";
             this.btnVerPass.Text = "👁️";
             this.btnVerPass.UseVisualStyleBackColor = false;
-            this.btnVerPass.Visible = true;
             this.btnVerPass.Click += new System.EventHandler(this.BtnVerPass_Click);
             // 
-            // lblConfirmarContraseña
+            // lblInfoSeguridadPass
             // 
-            this.lblConfirmarContraseña.AutoSize = true;
-            this.lblConfirmarContraseña.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.lblConfirmarContraseña.Location = new System.Drawing.Point(20, 320);
-            this.lblConfirmarContraseña.Name = "lblConfirmarContraseña";
-            this.lblConfirmarContraseña.Size = new System.Drawing.Size(193, 21);
-            this.lblConfirmarContraseña.TabIndex = 25;
-            this.lblConfirmarContraseña.Text = "✅ Confirmar contraseña:";
-            this.lblConfirmarContraseña.Visible = true;
-            // 
-            // txtConfirmarContraseña
-            // 
-            this.txtConfirmarContraseña.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.txtConfirmarContraseña.Location = new System.Drawing.Point(20, 345);
-            this.txtConfirmarContraseña.Name = "txtConfirmarContraseña";
-            this.txtConfirmarContraseña.Size = new System.Drawing.Size(320, 30);
-            this.txtConfirmarContraseña.TabIndex = 26;
-            this.txtConfirmarContraseña.UseSystemPasswordChar = true;
-            this.txtConfirmarContraseña.Visible = true;
+            this.lblInfoSeguridadPass.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Italic);
+            this.lblInfoSeguridadPass.Location = new System.Drawing.Point(15, 211);
+            this.lblInfoSeguridadPass.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.lblInfoSeguridadPass.Name = "lblInfoSeguridadPass";
+            this.lblInfoSeguridadPass.Size = new System.Drawing.Size(240, 55);
+            this.lblInfoSeguridadPass.TabIndex = 19;
+            this.lblInfoSeguridadPass.Text = "🔒 Seguridad de acceso:";
+            this.lblInfoSeguridadPass.Visible = false;
             // 
             // lblEstadoCoincidenciaPass
             // 
             this.lblEstadoCoincidenciaPass.AutoSize = true;
             this.lblEstadoCoincidenciaPass.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
-            this.lblEstadoCoincidenciaPass.Location = new System.Drawing.Point(20, 378);
+            this.lblEstadoCoincidenciaPass.Location = new System.Drawing.Point(15, 307);
+            this.lblEstadoCoincidenciaPass.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblEstadoCoincidenciaPass.Name = "lblEstadoCoincidenciaPass";
-            this.lblEstadoCoincidenciaPass.Size = new System.Drawing.Size(268, 19);
+            this.lblEstadoCoincidenciaPass.Size = new System.Drawing.Size(189, 15);
             this.lblEstadoCoincidenciaPass.TabIndex = 27;
             this.lblEstadoCoincidenciaPass.Text = "⚠️ Obligatorio: mín. 6 caracteres.";
-            this.lblEstadoCoincidenciaPass.Visible = true;
+            // 
+            // lblContraseñaActual
+            // 
+            this.lblContraseñaActual.AutoSize = true;
+            this.lblContraseñaActual.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.lblContraseñaActual.Location = new System.Drawing.Point(15, 240);
+            this.lblContraseñaActual.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.lblContraseñaActual.Name = "lblContraseñaActual";
+            this.lblContraseñaActual.Size = new System.Drawing.Size(145, 17);
+            this.lblContraseñaActual.TabIndex = 20;
+            this.lblContraseñaActual.Text = "🔒 Contraseña actual:";
+            this.lblContraseñaActual.Visible = false;
+            // 
+            // lblConfirmarContraseña
+            // 
+            this.lblConfirmarContraseña.AutoSize = true;
+            this.lblConfirmarContraseña.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.lblConfirmarContraseña.Location = new System.Drawing.Point(15, 260);
+            this.lblConfirmarContraseña.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.lblConfirmarContraseña.Name = "lblConfirmarContraseña";
+            this.lblConfirmarContraseña.Size = new System.Drawing.Size(168, 17);
+            this.lblConfirmarContraseña.TabIndex = 25;
+            this.lblConfirmarContraseña.Text = "✅ Confirmar contraseña:";
             // 
             // label10
             // 
             this.label10.AutoSize = true;
             this.label10.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Italic);
             this.label10.ForeColor = System.Drawing.Color.Gray;
-            this.label10.Location = new System.Drawing.Point(20, 75);
+            this.label10.Location = new System.Drawing.Point(15, 61);
+            this.label10.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label10.Name = "label10";
-            this.label10.Size = new System.Drawing.Size(166, 19);
+            this.label10.Size = new System.Drawing.Size(184, 13);
             this.label10.TabIndex = 2;
             this.label10.Text = "Doc. sin puntos ni espacios (5-20 car.)";
             this.label10.Visible = false;
@@ -331,9 +360,10 @@
             // 
             this.lblDni.AutoSize = true;
             this.lblDni.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
-            this.lblDni.Location = new System.Drawing.Point(20, 20);
+            this.lblDni.Location = new System.Drawing.Point(15, 16);
+            this.lblDni.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblDni.Name = "lblDni";
-            this.lblDni.Size = new System.Drawing.Size(115, 23);
+            this.lblDni.Size = new System.Drawing.Size(101, 17);
             this.lblDni.TabIndex = 0;
             this.lblDni.Text = "🪪 DNI / Doc.:";
             // 
@@ -341,9 +371,10 @@
             // 
             this.lblNombre.AutoSize = true;
             this.lblNombre.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
-            this.lblNombre.Location = new System.Drawing.Point(190, 20);
+            this.lblNombre.Location = new System.Drawing.Point(142, 16);
+            this.lblNombre.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblNombre.Name = "lblNombre";
-            this.lblNombre.Size = new System.Drawing.Size(110, 23);
+            this.lblNombre.Size = new System.Drawing.Size(85, 17);
             this.lblNombre.TabIndex = 3;
             this.lblNombre.Text = "👤 Nombre:";
             // 
@@ -351,9 +382,10 @@
             // 
             this.lblApellido.AutoSize = true;
             this.lblApellido.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
-            this.lblApellido.Location = new System.Drawing.Point(450, 20);
+            this.lblApellido.Location = new System.Drawing.Point(338, 16);
+            this.lblApellido.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblApellido.Name = "lblApellido";
-            this.lblApellido.Size = new System.Drawing.Size(83, 23);
+            this.lblApellido.Size = new System.Drawing.Size(64, 17);
             this.lblApellido.TabIndex = 5;
             this.lblApellido.Text = "Apellido:";
             // 
@@ -361,9 +393,10 @@
             // 
             this.lblTelefono.AutoSize = true;
             this.lblTelefono.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
-            this.lblTelefono.Location = new System.Drawing.Point(20, 100);
+            this.lblTelefono.Location = new System.Drawing.Point(15, 81);
+            this.lblTelefono.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblTelefono.Name = "lblTelefono";
-            this.lblTelefono.Size = new System.Drawing.Size(112, 23);
+            this.lblTelefono.Size = new System.Drawing.Size(89, 17);
             this.lblTelefono.TabIndex = 7;
             this.lblTelefono.Text = "📞 Teléfono:";
             // 
@@ -371,9 +404,10 @@
             // 
             this.lblFechaNac.AutoSize = true;
             this.lblFechaNac.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
-            this.lblFechaNac.Location = new System.Drawing.Point(252, 100);
+            this.lblFechaNac.Location = new System.Drawing.Point(189, 81);
+            this.lblFechaNac.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblFechaNac.Name = "lblFechaNac";
-            this.lblFechaNac.Size = new System.Drawing.Size(172, 23);
+            this.lblFechaNac.Size = new System.Drawing.Size(145, 17);
             this.lblFechaNac.TabIndex = 9;
             this.lblFechaNac.Text = "📅 Fecha Nacimiento:";
             // 
@@ -381,9 +415,10 @@
             // 
             this.lblPerfil.AutoSize = true;
             this.lblPerfil.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
-            this.lblPerfil.Location = new System.Drawing.Point(450, 100);
+            this.lblPerfil.Location = new System.Drawing.Point(338, 81);
+            this.lblPerfil.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblPerfil.Name = "lblPerfil";
-            this.lblPerfil.Size = new System.Drawing.Size(130, 23);
+            this.lblPerfil.Size = new System.Drawing.Size(55, 17);
             this.lblPerfil.TabIndex = 11;
             this.lblPerfil.Text = "🛡️ Rol:";
             // 
@@ -391,9 +426,10 @@
             // 
             this.lblDomicilio.AutoSize = true;
             this.lblDomicilio.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
-            this.lblDomicilio.Location = new System.Drawing.Point(20, 180);
+            this.lblDomicilio.Location = new System.Drawing.Point(15, 146);
+            this.lblDomicilio.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblDomicilio.Name = "lblDomicilio";
-            this.lblDomicilio.Size = new System.Drawing.Size(121, 23);
+            this.lblDomicilio.Size = new System.Drawing.Size(95, 17);
             this.lblDomicilio.TabIndex = 14;
             this.lblDomicilio.Text = "🏠 Domicilio:";
             // 
@@ -401,9 +437,10 @@
             // 
             this.lblEmail.AutoSize = true;
             this.lblEmail.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
-            this.lblEmail.Location = new System.Drawing.Point(360, 180);
+            this.lblEmail.Location = new System.Drawing.Point(270, 146);
+            this.lblEmail.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblEmail.Name = "lblEmail";
-            this.lblEmail.Size = new System.Drawing.Size(95, 23);
+            this.lblEmail.Size = new System.Drawing.Size(74, 17);
             this.lblEmail.TabIndex = 16;
             this.lblEmail.Text = "✉️ E-mail:";
             // 
@@ -411,38 +448,41 @@
             // 
             this.lblContraseña.AutoSize = true;
             this.lblContraseña.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.lblContraseña.Location = new System.Drawing.Point(20, 255);
+            this.lblContraseña.Location = new System.Drawing.Point(15, 207);
+            this.lblContraseña.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblContraseña.Name = "lblContraseña";
-            this.lblContraseña.Size = new System.Drawing.Size(133, 21);
+            this.lblContraseña.Size = new System.Drawing.Size(104, 17);
             this.lblContraseña.TabIndex = 22;
             this.lblContraseña.Text = "🔑 Contraseña:";
-            this.lblContraseña.Visible = true;
             // 
             // lblFoto
             // 
             this.lblFoto.AutoSize = true;
             this.lblFoto.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
-            this.lblFoto.Location = new System.Drawing.Point(360, 260);
+            this.lblFoto.Location = new System.Drawing.Point(270, 211);
+            this.lblFoto.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblFoto.Name = "lblFoto";
-            this.lblFoto.Size = new System.Drawing.Size(237, 23);
+            this.lblFoto.Size = new System.Drawing.Size(183, 17);
             this.lblFoto.TabIndex = 28;
             this.lblFoto.Text = "📷 Fotografía (Obligatoria):";
             // 
             // picFoto
             // 
             this.picFoto.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.picFoto.Location = new System.Drawing.Point(360, 285);
+            this.picFoto.Location = new System.Drawing.Point(270, 232);
+            this.picFoto.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.picFoto.Name = "picFoto";
-            this.picFoto.Size = new System.Drawing.Size(100, 100);
+            this.picFoto.Size = new System.Drawing.Size(76, 82);
             this.picFoto.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.picFoto.TabIndex = 29;
             this.picFoto.TabStop = false;
             // 
             // btnCargarFoto
             // 
-            this.btnCargarFoto.Location = new System.Drawing.Point(470, 285);
+            this.btnCargarFoto.Location = new System.Drawing.Point(352, 232);
+            this.btnCargarFoto.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnCargarFoto.Name = "btnCargarFoto";
-            this.btnCargarFoto.Size = new System.Drawing.Size(120, 35);
+            this.btnCargarFoto.Size = new System.Drawing.Size(90, 28);
             this.btnCargarFoto.TabIndex = 30;
             this.btnCargarFoto.Tag = "Primario";
             this.btnCargarFoto.Text = "Cargar Foto";
@@ -496,22 +536,11 @@
             this.colEstado.ReadOnly = true;
             this.colEstado.Visible = false;
             // 
-            // dgvGrilla
-            // 
-            this.dgvGrilla.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-                this.colDni,
-                this.colNombre,
-                this.colApellido,
-                this.colTelefono,
-                this.colPerfil,
-                this.colEstado
-            });
-            // 
             // FrmPerfiles
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1333, 738);
+            this.ClientSize = new System.Drawing.Size(783, 600);
             this.Name = "FrmPerfiles";
             this.Text = "Gestión de Perfiles";
             this.Disposed += new System.EventHandler(this.FrmPerfiles_Disposed);
@@ -522,8 +551,10 @@
             this.pnlModalContenido.PerformLayout();
             this.pnlModalFooter.ResumeLayout(false);
             this.pnlOverlay.ResumeLayout(false);
+            this.pnlPaginacion.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.picFoto)).EndInit();
             this.ResumeLayout(false);
+
         }
 
         // Declaraciones de controles exclusivos de este formulario

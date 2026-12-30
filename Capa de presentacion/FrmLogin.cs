@@ -1,4 +1,5 @@
 ﻿using Control_Gym.Capa_de_datos;
+using Control_Gym.ClasesAuxiliares;
 using System;
 using System.Data;
 using System.Drawing;
@@ -60,6 +61,9 @@ namespace Control_Gym.Capa_de_presentacion
 
         private void AplicarTema()
         {
+            TemaManager.CargarTema();
+            TemaManager.AplicarTemaGlobal(this);
+
             this.BackColor = TemaManager.FondoPrincipal;
             BarraTitulo.BackColor = TemaManager.FondoSecundario;
             pnlCarruselContenedor.BackColor = TemaManager.FondoSecundario;
@@ -79,28 +83,26 @@ namespace Control_Gym.Capa_de_presentacion
             txtEmail.ForeColor = textoPrincipal;
             txtContraseña.ForeColor = textoPrincipal;
 
-            Font fuenteLabels = TemaManager.ObtenerFuente("Bold", 2f);
-            Font fuenteInputs = TemaManager.ObtenerFuente("Bold", 2f);
+            lblEmail.Font = TemaManager.ObtenerFuenteEscalada(lblEmail, 1f, FontStyle.Bold);
+            lblContraseña.Font = TemaManager.ObtenerFuenteEscalada(lblContraseña, 1f, FontStyle.Bold);
 
-            lblEmail.Font = fuenteLabels;
-            lblContraseña.Font = fuenteLabels;
-
-            txtEmail.Font = fuenteInputs;
+            txtEmail.Font = TemaManager.ObtenerFuenteEscalada(txtEmail, 1f, FontStyle.Bold);
             txtEmail.BackColor = TemaManager.FondoElemento;
             txtEmail.BorderStyle = BorderStyle.FixedSingle;
 
-            txtContraseña.Font = fuenteInputs;
+            txtContraseña.Font = TemaManager.ObtenerFuenteEscalada(txtContraseña, 1f, FontStyle.Bold);
             txtContraseña.BackColor = TemaManager.FondoElemento;
             txtContraseña.BorderStyle = BorderStyle.FixedSingle;
 
             lblOlvideContrasena.ForeColor = TemaManager.Acento;
+            lblOlvideContrasena.Font = TemaManager.ObtenerFuenteEscalada(lblOlvideContrasena, 0f, FontStyle.Bold);
 
             btnIniciarSesion.BackColor = TemaManager.Acento;
             btnIniciarSesion.ForeColor = TemaManager.ColorTextoContraste(TemaManager.Acento);
             btnIniciarSesion.FlatStyle = FlatStyle.Flat;
             btnIniciarSesion.FlatAppearance.BorderSize = 0;
             btnIniciarSesion.FlatAppearance.MouseOverBackColor = TemaManager.AcentoHover;
-            btnIniciarSesion.Font = TemaManager.ObtenerFuente("Bold", 3f);
+            btnIniciarSesion.Font = TemaManager.ObtenerFuenteEscalada(btnIniciarSesion, 2f, FontStyle.Bold);
 
             pnlOverlayRecuperar.BackColor = TemaManager.FondoPrincipal;
             pnlModalRecuperar.BackColor = TemaManager.FondoSecundario;
@@ -112,10 +114,12 @@ namespace Control_Gym.Capa_de_presentacion
             txtDatoRecuperacion.BackColor = TemaManager.FondoElemento;
             txtDatoRecuperacion.ForeColor = textoPrincipal;
             txtDatoRecuperacion.BorderStyle = BorderStyle.FixedSingle;
+            txtDatoRecuperacion.Font = TemaManager.ObtenerFuenteEscalada(txtDatoRecuperacion, 0f);
 
             btnEnviarCodigo.BackColor = TemaManager.Acento;
             btnEnviarCodigo.ForeColor = TemaManager.ColorTextoContraste(TemaManager.Acento);
             btnEnviarCodigo.FlatAppearance.MouseOverBackColor = TemaManager.AcentoHover;
+            btnEnviarCodigo.Font = TemaManager.ObtenerFuenteEscalada(btnEnviarCodigo, 0.5f, FontStyle.Bold);
 
             lblCodigoRec.ForeColor = textoPrincipal;
             txtCodigoVerificacion.BackColor = TemaManager.FondoElemento;
@@ -131,35 +135,57 @@ namespace Control_Gym.Capa_de_presentacion
             txtConfirmarPass.BackColor = TemaManager.FondoElemento;
             txtConfirmarPass.ForeColor = textoPrincipal;
             txtConfirmarPass.BorderStyle = BorderStyle.FixedSingle;
+
+            CompatibilidadUI.SanitizarControlesRecursivo(this);
         }
 
         private void ConfigurarHoverLabels()
         {
-            lblMinimizar.MouseEnter += (s, e) => lblMinimizar.BackColor = Color.FromArgb(40, Color.White);
-            lblMinimizar.MouseLeave += (s, e) => lblMinimizar.BackColor = Color.Transparent;
+            lblMinimizar.MouseEnter -= LblMinimizar_MouseEnter;
+            lblMinimizar.MouseLeave -= LblMinimizar_MouseLeave;
+            lblMinimizar.MouseEnter += LblMinimizar_MouseEnter;
+            lblMinimizar.MouseLeave += LblMinimizar_MouseLeave;
 
-            lblCerrar.MouseEnter += (s, e) =>
-            {
-                lblCerrar.BackColor = Color.FromArgb(220, 53, 69);
-                lblCerrar.ForeColor = Color.White;
-            };
-            lblCerrar.MouseLeave += (s, e) =>
-            {
-                lblCerrar.BackColor = Color.Transparent;
-                lblCerrar.ForeColor = TemaManager.TextoSecundario;
-            };
+            lblCerrar.MouseEnter -= LblCerrar_MouseEnter;
+            lblCerrar.MouseLeave -= LblCerrar_MouseLeave;
+            lblCerrar.MouseEnter += LblCerrar_MouseEnter;
+            lblCerrar.MouseLeave += LblCerrar_MouseLeave;
 
-            lblCerrarModalRec.MouseEnter += (s, e) =>
-            {
-                lblCerrarModalRec.BackColor = Color.FromArgb(220, 53, 69);
-                lblCerrarModalRec.ForeColor = Color.White;
-            };
-            lblCerrarModalRec.MouseLeave += (s, e) =>
-            {
-                lblCerrarModalRec.BackColor = Color.Transparent;
-                lblCerrarModalRec.ForeColor = TemaManager.TextoSecundario;
-            };
+            lblCerrarModalRec.MouseEnter -= LblCerrarModalRec_MouseEnter;
+            lblCerrarModalRec.MouseLeave -= LblCerrarModalRec_MouseLeave;
+            lblCerrarModalRec.MouseEnter += LblCerrarModalRec_MouseEnter;
+            lblCerrarModalRec.MouseLeave += LblCerrarModalRec_MouseLeave;
         }
+
+        private void LblMinimizar_MouseEnter(object sender, EventArgs e) =>
+            lblMinimizar.BackColor = Color.FromArgb(40, Color.White);
+
+        private void LblMinimizar_MouseLeave(object sender, EventArgs e) =>
+            lblMinimizar.BackColor = Color.Transparent;
+
+        private void LblCerrar_MouseEnter(object sender, EventArgs e)
+        {
+            lblCerrar.BackColor = Color.FromArgb(220, 53, 69);
+            lblCerrar.ForeColor = Color.White;
+        }
+
+        private void LblCerrar_MouseLeave(object sender, EventArgs e)
+        {
+            lblCerrar.BackColor = Color.Transparent;
+            lblCerrar.ForeColor = TemaManager.TextoSecundario;
+        }
+
+        private void LblCerrarModalRec_MouseEnter(object sender, EventArgs e)
+        {
+            lblCerrarModalRec.BackColor = Color.FromArgb(220, 53, 69);
+            lblCerrarModalRec.ForeColor = Color.White;
+        }
+
+        private void LblCerrarModalRec_MouseLeave(object sender, EventArgs e)
+        {
+            lblCerrarModalRec.BackColor = Color.Transparent;
+            lblCerrarModalRec.ForeColor = TemaManager.TextoSecundario;
+        }   
 
         /* ===================================================== */
         /* 3) 🎠 CARRUSEL DE ACCESO RÁPIDO (ESTILO FACEBOOK)     */
@@ -270,7 +296,7 @@ namespace Control_Gym.Capa_de_presentacion
             Label lblNombre = new Label
             {
                 Text = $"{nombre}\n{apellido}",
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Font = TemaManager.ObtenerFuenteEscalada(flpCarruselPerfiles, 0.5f, FontStyle.Bold),
                 ForeColor = TemaManager.TextoPrincipal,
                 BackColor = Color.Transparent,
                 Location = new Point(6, 95),
@@ -282,7 +308,7 @@ namespace Control_Gym.Capa_de_presentacion
             Label lblRol = new Label
             {
                 Text = rol.ToUpper(),
-                Font = new Font("Segoe UI", 7.5F, FontStyle.Bold),
+                Font = TemaManager.ObtenerFuenteEscalada(flpCarruselPerfiles, -1.5f, FontStyle.Bold),
                 ForeColor = TemaManager.Acento,
                 BackColor = Color.Transparent,
                 Location = new Point(6, 136),
@@ -378,15 +404,25 @@ namespace Control_Gym.Capa_de_presentacion
                         if (!string.IsNullOrEmpty(nombre)) iniciales += nombre[0].ToString().ToUpper();
                         if (!string.IsNullOrEmpty(apellido)) iniciales += apellido[0].ToString().ToUpper();
 
-                        using (Font font = new Font("Segoe UI", 20F, FontStyle.Bold))
+                        float tamanoIniciales = Math.Max(14f, TemaManager.ObtenerFuente("Bold", 11f).Size);
+                        string familiaFuente = TemaManager.ObtenerFamiliaFuente();
+
+                        using (Font font = new Font(familiaFuente, tamanoIniciales, FontStyle.Bold))
                         using (Brush brushTexto = new SolidBrush(TemaManager.ColorTextoContraste(TemaManager.Acento)))
                         {
                             SizeF textSize = g.MeasureString(iniciales, font);
-                            g.DrawString(iniciales, font, brushTexto, (size - textSize.Width) / 2, (size - textSize.Height) / 2);
+                            g.DrawString(
+                                iniciales,
+                                font,
+                                brushTexto,
+                                (size - textSize.Width) / 2,
+                                (size - textSize.Height) / 2
+                            );
                         }
                     }
                 }
             }
+
             return bmp;
         }
 
@@ -818,6 +854,9 @@ namespace Control_Gym.Capa_de_presentacion
 
             pnlOverlayRecuperar.Visible = false;
             LimpiarCampos();
+
+            AplicarTema();
+            ConfigurarHoverLabels();
             CargarCarruselPerfiles();
         }
     }

@@ -89,6 +89,13 @@ namespace Control_Gym.Capa_de_presentacion
         {
             ConfigurarFiltros(mostrarEstado: true, mostrarFechas: false, nombreEntidadPlural: "roles");
             base.InicializarFormulario();
+
+            if (btnVolver != null)
+            {
+                ConfigurarBotonVolver(true);
+                ReordenarLayoutFiltros();
+                tlpSidebarFiltros?.PerformLayout();
+            }
         }
 
         protected override void CargarGrilla()

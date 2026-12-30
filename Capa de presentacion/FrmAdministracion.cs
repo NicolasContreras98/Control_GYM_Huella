@@ -46,6 +46,7 @@ namespace Control_Gym
         public void AplicarTemaLocal()
         {
             if (pnlNavegacion != null) pnlNavegacion.Tag = "Superficie";
+            TemaManager.AplicarTemaGlobal(this);
 
             foreach (Control ctrl in panelContenedor.Controls)
             {

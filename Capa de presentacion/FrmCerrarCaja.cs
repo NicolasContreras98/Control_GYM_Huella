@@ -1,4 +1,5 @@
 ﻿using Control_Gym.Capa_de_datos;
+using Control_Gym.ClasesAuxiliares;
 using System;
 using System.Drawing;
 using System.Globalization;
@@ -35,6 +36,7 @@ namespace Control_Gym.Capa_de_presentacion
         private void AplicarTema()
         {
             TemaManager.CargarTema();
+            TemaManager.AplicarTemaGlobal(this);
 
             this.BackColor = TemaManager.FondoPrincipal;
             BarraTitulo.BackColor = TemaManager.FondoSecundario;
@@ -51,6 +53,7 @@ namespace Control_Gym.Capa_de_presentacion
             {
                 gb.BackColor = TemaManager.FondoSecundario;
                 gb.ForeColor = colorTexto;
+                gb.Font = TemaManager.ObtenerFuenteEscalada(gb, 0f, FontStyle.Bold);
             }
 
             panel1.BackColor = Color.Transparent;
@@ -58,30 +61,44 @@ namespace Control_Gym.Capa_de_presentacion
             tableLayoutPanel4.BackColor = Color.Transparent;
 
             lblEfectivoEsperadoValor.ForeColor = colorTexto;
+            lblEfectivoEsperadoValor.Font = TemaManager.ObtenerFuenteEscalada(lblEfectivoEsperadoValor, 2f, FontStyle.Bold);
             lblEfectivoEsperadoSub.ForeColor = colorSecundario;
+            lblDiferencia.Font = TemaManager.ObtenerFuenteEscalada(lblDiferencia, 1.5f, FontStyle.Bold);
+            lblMensaje.Font = TemaManager.ObtenerFuenteEscalada(lblMensaje, 0.5f, FontStyle.Bold);
 
             txtMontoReal.BackColor = TemaManager.FondoElemento;
             txtMontoReal.ForeColor = colorTexto;
             txtMontoReal.BorderStyle = BorderStyle.FixedSingle;
+            txtMontoReal.Font = TemaManager.ObtenerFuenteEscalada(txtMontoReal, 1f, FontStyle.Bold);
 
             txtObservaciones.BackColor = TemaManager.FondoElemento;
             txtObservaciones.ForeColor = colorTexto;
             txtObservaciones.BorderStyle = BorderStyle.FixedSingle;
+            txtObservaciones.Font = TemaManager.ObtenerFuenteEscalada(txtObservaciones, 0f);
 
             btnCerrarCaja.BackColor = Color.FromArgb(220, 38, 38);
             btnCerrarCaja.ForeColor = Color.White;
             btnCerrarCaja.FlatAppearance.MouseOverBackColor = Color.FromArgb(185, 28, 28);
+            btnCerrarCaja.Font = TemaManager.ObtenerFuenteEscalada(btnCerrarCaja, 1f, FontStyle.Bold);
 
-            lblCerrar.MouseEnter += (s, ev) =>
-            {
-                lblCerrar.BackColor = Color.FromArgb(232, 17, 35);
-                lblCerrar.ForeColor = Color.White;
-            };
-            lblCerrar.MouseLeave += (s, ev) =>
-            {
-                lblCerrar.BackColor = Color.Transparent;
-                lblCerrar.ForeColor = TemaManager.TextoSecundario;
-            };
+            lblCerrar.MouseEnter -= LblCerrar_MouseEnter;
+            lblCerrar.MouseLeave -= LblCerrar_MouseLeave;
+            lblCerrar.MouseEnter += LblCerrar_MouseEnter;
+            lblCerrar.MouseLeave += LblCerrar_MouseLeave;
+
+            CompatibilidadUI.SanitizarControlesRecursivo(this);
+        }
+
+        private void LblCerrar_MouseEnter(object sender, EventArgs e)
+        {
+            lblCerrar.BackColor = Color.FromArgb(232, 17, 35);
+            lblCerrar.ForeColor = Color.White;
+        }
+
+        private void LblCerrar_MouseLeave(object sender, EventArgs e)
+        {
+            lblCerrar.BackColor = Color.Transparent;
+            lblCerrar.ForeColor = TemaManager.TextoSecundario;
         }
 
         private void CargarResumenTeorico()

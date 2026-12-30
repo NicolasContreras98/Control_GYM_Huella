@@ -1,5 +1,5 @@
 ﻿using Control_Gym.Capa_de_datos;
-using Control_Gym.CkasesAuxiliares;
+using Control_Gym.ClasesAuxiliares;
 using System;
 using System.Collections.Generic;
 using System.Data;

@@ -20,6 +20,8 @@ namespace Control_Gym.Capa_de_datos
 
         public static void AsegurarBaseDeDatosCreada(Action<string> reportarEstado = null)
         {
+            const bool permitirRecreacionAutomatica = false;
+
             reportarEstado?.Invoke("🔍 Conectando con el servidor de base de datos...");
             string cadenaMaster = ResolverCadenaMaster(out string nombreBaseDatos, reportarEstado);
             GuardarCadenaAppResuelta(cadenaMaster, nombreBaseDatos);
@@ -36,6 +38,13 @@ namespace Control_Gym.Capa_de_datos
 
                 if (existePeroIncompleta)
                 {
+                    if (!permitirRecreacionAutomatica)
+                    {
+                        throw new Exception(
+                            $"La base de datos '{nombreBaseDatos}' existe pero no pasó la verificación inicial " +
+                            "(revisá tablas, perfiles o procedimientos almacenados en SSMS 2014 antes de iniciar la app).");
+                    }
+
                     reportarEstado?.Invoke("🧹 Limpiando base de datos incompleta...");
                     EliminarBaseDatosIncompleta(conn, nombreBaseDatos);
                 }
@@ -51,7 +60,6 @@ namespace Control_Gym.Capa_de_datos
                 string limpio = b.Trim();
                 if (string.IsNullOrWhiteSpace(limpio)) continue;
 
-                // Evita que scripts generados por SSMS vuelvan a activar AUTO_CLOSE ON
                 if (Regex.IsMatch(limpio, @"ALTER\s+DATABASE\s+.*SET\s+AUTO_CLOSE\s+ON", RegexOptions.IgnoreCase))
                     continue;
 
@@ -109,7 +117,6 @@ namespace Control_Gym.Capa_de_datos
                 }
                 catch
                 {
-                    // Si falló a mitad de creación, elimina la BD parcial para no dejarla corrupta
                     try
                     {
                         conn.ChangeDatabase("master");
@@ -428,6 +435,7 @@ namespace Control_Gym.Capa_de_datos
             }
             catch { }
 
+            candidatas.Add(@"Server=ARREGLO-PC\SQLEXPRESS;Database=master;Integrated Security=True;");
             candidatas.Add(@"Server=(localdb)\MSSQLLocalDB;Database=master;Integrated Security=True;");
             candidatas.Add(@"Server=localhost\SQLEXPRESS;Database=master;Integrated Security=True;");
             candidatas.Add(@"Server=.\SQLEXPRESS;Database=master;Integrated Security=True;");

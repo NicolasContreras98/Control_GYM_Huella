@@ -1,4 +1,5 @@
 ﻿using Control_Gym.Capa_de_datos;
+using Control_Gym.ClasesAuxiliares;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -107,6 +108,7 @@ namespace Control_Gym.Capa_de_presentacion
         private void AplicarTema()
         {
             TemaManager.CargarTema();
+            TemaManager.AplicarTemaGlobal(this);
 
             this.BackColor = TemaManager.FondoPrincipal;
             BarraTitulo.BackColor = TemaManager.FondoSecundario;
@@ -124,16 +126,35 @@ namespace Control_Gym.Capa_de_presentacion
             txtMontoInicial.BackColor = fondoInputs;
             txtMontoInicial.ForeColor = textoInputs;
             txtMontoInicial.BorderStyle = BorderStyle.FixedSingle;
+            txtMontoInicial.Font = TemaManager.ObtenerFuenteEscalada(txtMontoInicial, 1f, FontStyle.Bold);
 
             txtObservaciones.BackColor = fondoInputs;
             txtObservaciones.ForeColor = textoInputs;
             txtObservaciones.BorderStyle = BorderStyle.FixedSingle;
+            txtObservaciones.Font = TemaManager.ObtenerFuenteEscalada(txtObservaciones, 0f);
 
             btnAbrirCaja.BackColor = TemaManager.Acento;
             btnAbrirCaja.ForeColor = TemaManager.ColorTextoContraste(TemaManager.Acento);
+            btnAbrirCaja.Font = TemaManager.ObtenerFuenteEscalada(btnAbrirCaja, 1f, FontStyle.Bold);
 
-            lblCerrar.MouseEnter += (s, ev) => { lblCerrar.BackColor = Color.FromArgb(232, 17, 35); lblCerrar.ForeColor = Color.White; };
-            lblCerrar.MouseLeave += (s, ev) => { lblCerrar.BackColor = Color.Transparent; lblCerrar.ForeColor = TemaManager.TextoSecundario; };
+            lblCerrar.MouseEnter -= LblCerrar_MouseEnter;
+            lblCerrar.MouseLeave -= LblCerrar_MouseLeave;
+            lblCerrar.MouseEnter += LblCerrar_MouseEnter;
+            lblCerrar.MouseLeave += LblCerrar_MouseLeave;
+
+            CompatibilidadUI.SanitizarControlesRecursivo(this);
+        }
+
+        private void LblCerrar_MouseEnter(object sender, EventArgs e)
+        {
+            lblCerrar.BackColor = Color.FromArgb(232, 17, 35);
+            lblCerrar.ForeColor = Color.White;
+        }
+
+        private void LblCerrar_MouseLeave(object sender, EventArgs e)
+        {
+            lblCerrar.BackColor = Color.Transparent;
+            lblCerrar.ForeColor = TemaManager.TextoSecundario;
         }
 
         private void CargarUltimoMontoInicial()

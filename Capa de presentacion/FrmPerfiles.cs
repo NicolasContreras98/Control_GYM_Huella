@@ -30,29 +30,11 @@ namespace Control_Gym.Capa_de_presentacion
         {
             InitializeComponent();
 
-            _frmRolesCache = new FrmRoles();
-            _frmRolesCache.TopLevel = false;
-            _frmRolesCache.FormBorderStyle = FormBorderStyle.None;
-            _frmRolesCache.Dock = DockStyle.Fill;
-
-            pnlOverlay.Padding = new Padding(100);
-
-            _frmRolesCache.btnVolver.Visible = true;
-            _frmRolesCache.btnVolver.Click += (s, args) =>
-            {
-                _frmRolesCache.Hide();
-                pnlOverlay.Visible = false;
-                pnlFormulario.Visible = false;
-
-                EvaluarEstadoBotones();
-                CargarCombos();
-            };
+            AsegurarCacheRoles();
 
             txtDni.Mask = string.Empty;
             txtDni.MaxLength = 20;
             PrefijosTelefonicos.CargarCombo(cmbPrefijoPais);
-
-            pnlOverlay.Controls.Add(_frmRolesCache);
 
             PuedeEspecial = false;
 
@@ -321,10 +303,12 @@ namespace Control_Gym.Capa_de_presentacion
             else
                 _validador.ConfigurarModo(ModoValidacionModal.Creacion);
 
-            ActualizarSeccionSeguridadPassword();
             ValidadorCamposModal.CrearLeyendaEnPanel(pnlModalFooter);
 
+            // La clase base invocará PrepararControlesModalAntesDeMedir()
+            // antes de calcular las dimensiones del host.
             base.AbrirModal(modo, titulo);
+
             btnGuardarModal.Text = "💾 Guardar";
             pnlFormulario.Visible = true;
             txtDni.ReadOnly = (modo == ModoOperacion.Modificando);
@@ -444,20 +428,27 @@ namespace Control_Gym.Capa_de_presentacion
             btnVerPass.Text = _mostrarPasswordPlano ? "🙈" : "👁️";
         }
 
-        private void ActualizarSeccionSeguridadPassword()
+        private void ActualizarSeccionSeguridadPassword(bool recalcularTamano = true)
         {
             bool esCreacionNueva = (modoActual == ModoOperacion.Registrando);
             bool esPropio = EsPerfilPropioEnEdicion();
 
             const int colIzqX = 20;
-            const int anchoColIzq = 315;
-            const int anchoCampoConBoton = 277;
-            const int btnVerX = 301;
+            const int anchoColIzq = 250;
+            const int anchoCampoConBoton = 212;
+            const int btnVerX = 236;
 
-            const int colFotoX = 360;
+            const int colFotoX = 300;
+
             lblFoto.Location = new Point(colFotoX, 255);
             picFoto.Location = new Point(colFotoX, 280);
-            btnCargarFoto.Location = new Point(colFotoX + 110, 280);
+            btnCargarFoto.Location = new Point(
+                 colFotoX + picFoto.Width + 10,
+                 280
+             );
+
+            btnCargarFoto.Size = new Size(115, 35);
+            btnCargarFoto.BringToFront();
 
             btnCambiarMiPass.Visible = false;
             lblContraseñaActual.Visible = false;
@@ -613,7 +604,8 @@ namespace Control_Gym.Capa_de_presentacion
             ActualizarVisibilidadCaracteresPassword();
             ActualizarIndicadoresVisualesPassword();
             RevalidarCamposPassword();
-            RecalcularAlturaModalDinamica();
+            if (recalcularTamano)
+                RecalcularAlturaModalDinamica();
         }
 
         private void RevalidarCamposPassword()
@@ -625,41 +617,90 @@ namespace Control_Gym.Capa_de_presentacion
 
         private void RecalcularAlturaModalDinamica()
         {
-            if (pnlModalContenido == null || pnlFormulario == null) return;
+            if (pnlModalContenido == null || pnlFormulario == null)
+                return;
 
-            const int anchoModalDeseado = 650;
-            pnlFormulario.Width = anchoModalDeseado;
+            // Obtener el formulario principal que contiene este CRUD.
+            Form ventanaBase = this.TopLevelControl as Form;
 
-            int alturaContenido = 0;
+            if (ventanaBase == null)
+                ventanaBase = this.ParentForm ?? this;
+
+            int maxBottom = 0;
+
             foreach (Control ctrl in pnlModalContenido.Controls)
             {
-                if (!ctrl.Visible) continue;
-                int bottomCtrl = ctrl.Top + ctrl.Height + ctrl.Margin.Bottom + 24;
-                if (bottomCtrl > alturaContenido) alturaContenido = bottomCtrl;
+                if (!ctrl.Visible)
+                    continue;
+
+                int bottom = ctrl.Bottom + ctrl.Margin.Bottom;
+
+                if (bottom > maxBottom)
+                    maxBottom = bottom;
             }
 
-            Form ventanaBase = this.ParentForm ?? (this.TopLevelControl as Form) ?? this;
-            int alturaMaximaPermitida = Math.Max(460, ventanaBase.ClientSize.Height - 60);
+            int borde = pnlFormulario.BorderStyle != BorderStyle.None ? 2 : 0;
+
+            int alturaDeseada =
+                maxBottom +
+                pnlModalContenido.Padding.Vertical +
+                pnlModalHeader.Height +
+                pnlModalFooter.Height +
+                borde +
+                12;
+
+            int alturaMaximaPermitida = Math.Max(
+                360,
+                ventanaBase.ClientSize.Height - 48
+            );
+
             int nuevaAltura = Math.Min(
-                Math.Max(460, alturaContenido + pnlModalHeader.Height + pnlModalFooter.Height + 24),
+                Math.Max(460, alturaDeseada),
                 alturaMaximaPermitida
             );
 
-            pnlFormulario.Height = nuevaAltura;
-
             Form modalHost = pnlFormulario.FindForm();
-            if (modalHost != null && modalHost != this && modalHost.Visible)
+
+            // Si el modal ya está abierto, modificar el host.
+            if (modalHost != null &&
+                modalHost != this &&
+                modalHost.Visible)
             {
-                modalHost.Size = new Size(anchoModalDeseado, nuevaAltura);
-                if (modalHost.Owner != null)
+                modalHost.SuspendLayout();
+
+                try
                 {
-                    Rectangle area = modalHost.Owner.Bounds;
-                    modalHost.Location = new Point(
-                        area.Left + (area.Width - modalHost.Width) / 2,
-                        area.Top + (area.Height - modalHost.Height) / 2
+                    modalHost.Size = new Size(
+                        modalHost.Width,
+                        nuevaAltura
                     );
+
+                    if (modalHost.Owner != null)
+                    {
+                        Rectangle area = modalHost.Owner.Bounds;
+
+                        modalHost.Location = new Point(
+                            area.Left + (area.Width - modalHost.Width) / 2,
+                            area.Top + (area.Height - modalHost.Height) / 2
+                        );
+                    }
+                }
+                finally
+                {
+                    modalHost.ResumeLayout(true);
                 }
             }
+            else
+            {
+                // Si todavía no está dentro del host, modificar el panel.
+                pnlFormulario.Height = nuevaAltura;
+            }
+
+            pnlFormulario.PerformLayout();
+            pnlModalContenido.PerformLayout();
+
+            CorregirScrollYBotonFoto();
+            ActualizarScrollModalContenido();
         }
 
         private bool CumplePoliticaSeguridadPassword(string pass, out string mensajeError)
@@ -1104,35 +1145,16 @@ namespace Control_Gym.Capa_de_presentacion
 
         private void AbrirModalRoles()
         {
-            if (_frmRolesCache == null || _frmRolesCache.IsDisposed)
-            {
-                _frmRolesCache = new FrmRoles
-                {
-                    TopLevel = false,
-                    FormBorderStyle = FormBorderStyle.None,
-                    Dock = DockStyle.Fill
-                };
+            AsegurarCacheRoles();
 
-                _frmRolesCache.btnVolver.Visible = true;
-                _frmRolesCache.btnVolver.Click += (s, args) =>
-                {
-                    _frmRolesCache.Hide();
-                    pnlOverlay.Padding = new Padding(0);
-                    pnlOverlay.Visible = false;
-                    pnlFormulario.Visible = false;
-
-                    EvaluarEstadoBotones();
-                    CargarCombos();
-                };
-
-                pnlOverlay.Controls.Add(_frmRolesCache);
-            }
+            int pad = (this.ClientSize.Width < 1180 || this.ClientSize.Height < 680) ? 16 : 60;
 
             pnlFormulario.Visible = false;
-            pnlOverlay.Padding = new Padding(100);
+            pnlOverlay.Padding = new Padding(pad);
             pnlOverlay.Visible = true;
             pnlOverlay.BringToFront();
 
+            _frmRolesCache.ConfigurarBotonVolver(true);
             _frmRolesCache.Show();
             _frmRolesCache.BringToFront();
             _frmRolesCache.InicializarFormulario();
@@ -1154,6 +1176,150 @@ namespace Control_Gym.Capa_de_presentacion
                 }
             }
             catch { }
+        }
+
+        private void AsegurarCacheRoles()
+        {
+            if (_frmRolesCache != null && !_frmRolesCache.IsDisposed) return;
+
+            _frmRolesCache = new FrmRoles
+            {
+                TopLevel = false,
+                FormBorderStyle = FormBorderStyle.None,
+                Dock = DockStyle.Fill
+            };
+
+            _frmRolesCache.ConfigurarBotonVolver(true, VolverDesdeRoles_Click);
+            pnlOverlay.Controls.Add(_frmRolesCache);
+        }
+
+        private void VolverDesdeRoles_Click(object sender, EventArgs e)
+        {
+            if (_frmRolesCache != null && !_frmRolesCache.IsDisposed)
+                _frmRolesCache.Hide();
+
+            pnlOverlay.Padding = new Padding(0);
+            pnlOverlay.Visible = false;
+            pnlFormulario.Visible = false;
+
+            EvaluarEstadoBotones();
+            CargarCombos();
+        }
+
+        private void CorregirScrollYBotonFoto()
+        {
+            if (pnlModalContenido == null || pnlFormulario == null)
+                return;
+
+            const int colFotoX = 300;
+
+            lblFoto.Location = new Point(colFotoX, 255);
+
+            picFoto.Location = new Point(colFotoX, 280);
+
+            btnCargarFoto.Location = new Point(
+                colFotoX + picFoto.Width + 10,
+                280
+            );
+
+            btnCargarFoto.Size = new Size(115, 35);
+            btnCargarFoto.BringToFront();
+
+            pnlModalContenido.PerformLayout();
+        }
+
+        protected override void PrepararControlesModalAntesDeMedir()
+        {
+            ActualizarSeccionSeguridadPassword(recalcularTamano: false);
+        }
+
+        private void ActualizarScrollModalContenido()
+        {
+            if (pnlModalContenido == null)
+                return;
+
+            int maxRight = 0;
+            int maxBottom = 0;
+
+            foreach (Control ctrl in pnlModalContenido.Controls)
+            {
+                if (!ctrl.Visible)
+                    continue;
+
+                maxRight = Math.Max(
+                    maxRight,
+                    ctrl.Right + ctrl.Margin.Right
+                );
+
+                maxBottom = Math.Max(
+                    maxBottom,
+                    ctrl.Bottom + ctrl.Margin.Bottom
+                );
+            }
+
+            int anchoDisponible =
+                pnlModalContenido.ClientSize.Width -
+                pnlModalContenido.Padding.Horizontal;
+
+            int altoDisponible =
+                pnlModalContenido.ClientSize.Height -
+                pnlModalContenido.Padding.Vertical;
+
+            pnlModalContenido.AutoScrollPosition = Point.Empty;
+
+            pnlModalContenido.AutoScroll =
+                maxRight > anchoDisponible ||
+                maxBottom > altoDisponible;
+        }
+
+        protected override Size ObtenerTamanoMinimoModal()
+        {
+            return new Size(820, 300);
+        }
+
+        public void AjustarPanelContenidoAlAnchoDelModal()
+        {
+            if (pnlFormulario == null || pnlModalContenido == null)
+                return;
+
+            pnlFormulario.PerformLayout();
+
+            pnlFormulario.SuspendLayout();
+
+            try
+            {
+                // Desacoplar el panel del Dock automático.
+                pnlModalContenido.Dock = DockStyle.None;
+
+                // Permitir que acompañe los cambios de tamaño del modal.
+                pnlModalContenido.Anchor =
+                    AnchorStyles.Top |
+                    AnchorStyles.Bottom |
+                    AnchorStyles.Left |
+                    AnchorStyles.Right;
+
+                int ancho = pnlFormulario.ClientSize.Width;
+
+                int alto = pnlFormulario.ClientSize.Height
+                           - pnlModalHeader.Height
+                           - pnlModalFooter.Height;
+
+                pnlModalContenido.Location = new Point(
+                    0,
+                    pnlModalHeader.Height
+                );
+
+                pnlModalContenido.Size = new Size(
+                    ancho,
+                    Math.Max(0, alto)
+                );
+            }
+            finally
+            {
+                pnlFormulario.ResumeLayout(true);
+            }
+
+            pnlModalContenido.PerformLayout();
         }
     }
 }

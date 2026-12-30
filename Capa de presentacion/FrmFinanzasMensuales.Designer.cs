@@ -70,6 +70,9 @@
             this.btnGuardarModal = new System.Windows.Forms.Button();
             this.btnCancelarModal = new System.Windows.Forms.Button();
 
+            this.btnEditarMovimiento.Visible = false;
+            this.btnEliminarMovimiento.Visible = false;
+
             this.tlpPrincipal.SuspendLayout();
             this.pnlBarraSuperior.SuspendLayout();
             this.tlpBarraSuperior.SuspendLayout();
@@ -444,73 +447,73 @@
             this.pnlModal.Controls.Add(this.nudAnioModal);
             this.pnlModal.Controls.Add(this.btnGuardarModal);
             this.pnlModal.Controls.Add(this.btnCancelarModal);
-            this.pnlModal.Location = new System.Drawing.Point(410, 150);
+            this.pnlModal.Location = new System.Drawing.Point(350, 150);
             this.pnlModal.Name = "pnlModal";
-            this.pnlModal.Size = new System.Drawing.Size(460, 385);
+            this.pnlModal.Size = new System.Drawing.Size(580, 395);
             this.pnlModal.TabIndex = 3;
             this.pnlModal.Visible = false;
 
             this.lblTituloModal.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
             this.lblTituloModal.Location = new System.Drawing.Point(20, 16);
             this.lblTituloModal.Name = "lblTituloModal";
-            this.lblTituloModal.Size = new System.Drawing.Size(420, 28);
+            this.lblTituloModal.Size = new System.Drawing.Size(536, 28);
             this.lblTituloModal.Text = "➕ Registrar Movimiento Externo";
 
             this.lblCategoriaModal.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lblCategoriaModal.Location = new System.Drawing.Point(20, 56);
             this.lblCategoriaModal.Name = "lblCategoriaModal";
-            this.lblCategoriaModal.Size = new System.Drawing.Size(420, 22);
+            this.lblCategoriaModal.Size = new System.Drawing.Size(536, 22);
             this.lblCategoriaModal.Text = "🏷️ Categoría:";
 
             this.cmbCategoriaModal.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbCategoriaModal.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.cmbCategoriaModal.Location = new System.Drawing.Point(20, 80);
             this.cmbCategoriaModal.Name = "cmbCategoriaModal";
-            this.cmbCategoriaModal.Size = new System.Drawing.Size(418, 31);
+            this.cmbCategoriaModal.Size = new System.Drawing.Size(536, 31);
 
             this.lblConceptoModal.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lblConceptoModal.Location = new System.Drawing.Point(20, 120);
             this.lblConceptoModal.Name = "lblConceptoModal";
-            this.lblConceptoModal.Size = new System.Drawing.Size(420, 22);
+            this.lblConceptoModal.Size = new System.Drawing.Size(536, 22);
             this.lblConceptoModal.Text = "📝 Concepto (Ej: Sueldo de Ana / Plan Social):";
 
             this.txtConceptoModal.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.txtConceptoModal.Location = new System.Drawing.Point(20, 144);
             this.txtConceptoModal.MaxLength = 190;
             this.txtConceptoModal.Name = "txtConceptoModal";
-            this.txtConceptoModal.Size = new System.Drawing.Size(418, 30);
+            this.txtConceptoModal.Size = new System.Drawing.Size(536, 30);
 
             this.lblMontoModal.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lblMontoModal.Location = new System.Drawing.Point(20, 184);
             this.lblMontoModal.Name = "lblMontoModal";
-            this.lblMontoModal.Size = new System.Drawing.Size(200, 22);
+            this.lblMontoModal.Size = new System.Drawing.Size(220, 22);
             this.lblMontoModal.Text = "💵 Monto ($):";
 
             this.txtMontoModal.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
             this.txtMontoModal.Location = new System.Drawing.Point(20, 208);
             this.txtMontoModal.Name = "txtMontoModal";
-            this.txtMontoModal.Size = new System.Drawing.Size(200, 32);
+            this.txtMontoModal.Size = new System.Drawing.Size(220, 32);
             this.txtMontoModal.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtMontoModal_KeyPress);
             this.txtMontoModal.TextChanged += new System.EventHandler(this.txtMontoModal_TextChanged);
 
             this.lblPeriodoModal.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.lblPeriodoModal.Location = new System.Drawing.Point(235, 184);
+            this.lblPeriodoModal.Location = new System.Drawing.Point(256, 184);
             this.lblPeriodoModal.Name = "lblPeriodoModal";
-            this.lblPeriodoModal.Size = new System.Drawing.Size(205, 22);
+            this.lblPeriodoModal.Size = new System.Drawing.Size(300, 22);
             this.lblPeriodoModal.Text = "📅 Mes / Año Imputado:";
 
             this.cmbMesModal.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbMesModal.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.cmbMesModal.Location = new System.Drawing.Point(235, 208);
+            this.cmbMesModal.Location = new System.Drawing.Point(256, 208);
             this.cmbMesModal.Name = "cmbMesModal";
-            this.cmbMesModal.Size = new System.Drawing.Size(124, 31);
+            this.cmbMesModal.Size = new System.Drawing.Size(196, 31);
 
             this.nudAnioModal.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.nudAnioModal.Location = new System.Drawing.Point(364, 208);
+            this.nudAnioModal.Location = new System.Drawing.Point(460, 208);
             this.nudAnioModal.Maximum = new decimal(new int[] { 2100, 0, 0, 0 });
             this.nudAnioModal.Minimum = new decimal(new int[] { 2020, 0, 0, 0 });
             this.nudAnioModal.Name = "nudAnioModal";
-            this.nudAnioModal.Size = new System.Drawing.Size(74, 30);
+            this.nudAnioModal.Size = new System.Drawing.Size(96, 30);
             this.nudAnioModal.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
             this.nudAnioModal.Value = new decimal(new int[] { 2026, 0, 0, 0 });
 
@@ -520,9 +523,9 @@
             this.btnGuardarModal.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnGuardarModal.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.btnGuardarModal.ForeColor = System.Drawing.Color.White;
-            this.btnGuardarModal.Location = new System.Drawing.Point(20, 318);
+            this.btnGuardarModal.Location = new System.Drawing.Point(20, 326);
             this.btnGuardarModal.Name = "btnGuardarModal";
-            this.btnGuardarModal.Size = new System.Drawing.Size(260, 42);
+            this.btnGuardarModal.Size = new System.Drawing.Size(368, 44);
             this.btnGuardarModal.Text = "✅ GUARDAR MOVIMIENTO";
             this.btnGuardarModal.UseVisualStyleBackColor = false;
             this.btnGuardarModal.Click += new System.EventHandler(this.btnGuardarModal_Click);
@@ -533,9 +536,9 @@
             this.btnCancelarModal.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnCancelarModal.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.btnCancelarModal.ForeColor = System.Drawing.Color.White;
-            this.btnCancelarModal.Location = new System.Drawing.Point(290, 318);
+            this.btnCancelarModal.Location = new System.Drawing.Point(398, 326);
             this.btnCancelarModal.Name = "btnCancelarModal";
-            this.btnCancelarModal.Size = new System.Drawing.Size(148, 42);
+            this.btnCancelarModal.Size = new System.Drawing.Size(160, 44);
             this.btnCancelarModal.Text = "❌ CANCELAR";
             this.btnCancelarModal.UseVisualStyleBackColor = false;
             this.btnCancelarModal.Click += new System.EventHandler(this.btnCancelarModal_Click);
@@ -588,7 +591,7 @@
             lblDetalle.AutoEllipsis = true;
             lblDetalle.Dock = System.Windows.Forms.DockStyle.Top;
             lblDetalle.Font = new System.Drawing.Font("Segoe UI", 9F);
-            lblDetalle.Height = 46;
+            lblDetalle.Height = 56;
             lblDetalle.Text = "Ingresos: $ 0 | Gastos: $ 0";
 
             lblNeto.Dock = System.Windows.Forms.DockStyle.Fill;

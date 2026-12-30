@@ -740,7 +740,7 @@ namespace Control_Gym.Capa_de_presentacion
                 if (DateTime.TryParse(e.Value.ToString(), out DateTime fechaFin))
                 {
                     TimeSpan diferencia = fechaFin - DateTime.Now;
-                    e.CellStyle.Font = new Font(dgvGrilla.Font, FontStyle.Bold);
+                    e.CellStyle.Font = TemaManager.ObtenerFuenteEscalada(dgvGrilla, 0f, FontStyle.Bold);
                     if (diferencia.TotalDays < -1) e.CellStyle.ForeColor = Color.FromArgb(239, 68, 68);
                     else if (diferencia.TotalDays <= 5) e.CellStyle.ForeColor = Color.FromArgb(249, 115, 22);
                     else e.CellStyle.ForeColor = Color.FromArgb(34, 197, 94);

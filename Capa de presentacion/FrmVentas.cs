@@ -93,13 +93,14 @@ namespace Control_Gym.Capa_de_presentacion
             LimpiarTodo();
 
             AplicarTemaLocal();
-            TemaManager.AplicarTemaGlobal(this);
 
             ActualizarEstadoBotonesCarrito();
         }
 
         private void AplicarTemaLocal()
         {
+            TemaManager.AplicarTemaGlobal(this);
+
             Label[] stepperLabels = { lblMasCantidad, lblMenosCantidad, lblMasDescuento, lblMenosDescuento };
             foreach (var lbl in stepperLabels)
             {

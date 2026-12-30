@@ -6,7 +6,7 @@ using System.Drawing;
 using System.IO;
 using System.Threading;
 
-namespace Control_Gym.CkasesAuxiliares
+namespace Control_Gym.ClasesAuxiliares
 {
     public enum ModoBiometrico
     {

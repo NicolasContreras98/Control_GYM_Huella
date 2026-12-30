@@ -32,6 +32,7 @@ namespace Control_Gym.Capa_de_presentacion
             Color.FromArgb(234, 88, 12),   // Naranja
             Color.FromArgb(20, 184, 166)   // Turquesa
         };
+        private FlowLayoutPanel _flpRangos;
 
         public FrmInformesCaja()
         {
@@ -50,6 +51,8 @@ namespace Control_Gym.Capa_de_presentacion
                 AplicarEstilosTema();
                 if (_datosCargados) GenerarInformeActual();
             };
+
+            ConfigurarBarraFiltrosAdaptativa();
         }
 
         public void InicializarFormulario()
@@ -82,7 +85,8 @@ namespace Control_Gym.Capa_de_presentacion
 
         private void AplicarEstilosTema()
         {
-            this.BackColor = TemaManager.FondoPrincipal;
+            if (this.BackColor != TemaManager.FondoPrincipal)
+                this.BackColor = TemaManager.FondoPrincipal;
             tlpBarraFiltros.BackColor = Color.Transparent;
 
             cmbTipoInforme.BackColor = TemaManager.FondoElemento;
@@ -789,6 +793,17 @@ namespace Control_Gym.Capa_de_presentacion
 
         private void btnExportarPng_Click(object sender, EventArgs e)
         {
+            if (tlpGraficos.Width <= 0 || tlpGraficos.Height <= 0)
+            {
+                MessageBox.Show(
+                    "No hay área de gráficos visible para exportar.",
+                    "Aviso",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
+                return;
+            }
+
             using (SaveFileDialog sfd = new SaveFileDialog())
             {
                 sfd.Filter = "Imagen PNG (*.png)|*.png";
@@ -805,11 +820,21 @@ namespace Control_Gym.Capa_de_presentacion
                         bmp.Save(sfd.FileName, ImageFormat.Png);
                     }
 
-                    MessageBox.Show("Gráficos guardados correctamente en formato PNG.", "Imagen Exportada", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(
+                        "Gráficos guardados correctamente en formato PNG.",
+                        "Imagen Exportada",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information
+                    );
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"No se pudo guardar la imagen:\n{ex.Message}", "Error al Exportar", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(
+                        $"No se pudo guardar la imagen:\n{ex.Message}",
+                        "Error al Exportar",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error
+                    );
                 }
             }
         }
@@ -859,7 +884,7 @@ namespace Control_Gym.Capa_de_presentacion
         // =====================================================================
         // ADAPTADOR DE TEMA CLARO / OSCURO PARA DATETIMEPICKER
         // =====================================================================
-        private class DateTimePickerTemaHelper : NativeWindow
+        private class DateTimePickerTemaHelper : NativeWindow, IDisposable
         {
             private const int WM_PAINT = 0x000F;
             private const int WM_ERASEBKGND = 0x0014;
@@ -896,19 +921,31 @@ namespace Control_Gym.Capa_de_presentacion
             private static extern int SetWindowTheme(IntPtr hwnd, string pszSubAppName, string pszSubIdList);
 
             private readonly DateTimePicker _dtp;
+            private bool _disposed;
 
             public DateTimePickerTemaHelper(DateTimePicker dtp)
             {
                 _dtp = dtp;
                 if (_dtp.IsHandleCreated) AssignHandle(_dtp.Handle);
-                _dtp.HandleCreated += (s, e) => AssignHandle(_dtp.Handle);
-                _dtp.HandleDestroyed += (s, e) => ReleaseHandle();
+                _dtp.HandleCreated += Dtp_HandleCreated;
+                _dtp.HandleDestroyed += Dtp_HandleDestroyed;
                 _dtp.DropDown += Dtp_DropDown;
                 ActualizarColores();
             }
 
+            private void Dtp_HandleCreated(object sender, EventArgs e)
+            {
+                if (!_disposed && _dtp.IsHandleCreated) AssignHandle(_dtp.Handle);
+            }
+
+            private void Dtp_HandleDestroyed(object sender, EventArgs e)
+            {
+                if (Handle != IntPtr.Zero) ReleaseHandle();
+            }
+
             public void ActualizarColores()
             {
+                if (_disposed || _dtp.IsDisposed) return;
                 _dtp.CalendarMonthBackground = TemaManager.FondoSecundario;
                 _dtp.CalendarForeColor = TemaManager.TextoPrincipal;
                 _dtp.CalendarTitleBackColor = TemaManager.Acento;
@@ -919,6 +956,8 @@ namespace Control_Gym.Capa_de_presentacion
 
             private void Dtp_DropDown(object sender, EventArgs e)
             {
+                if (_disposed || _dtp.IsDisposed) return;
+
                 IntPtr hMonthCal = SendMessage(_dtp.Handle, DTM_GETMONTHCAL, IntPtr.Zero, IntPtr.Zero);
                 if (hMonthCal == IntPtr.Zero) return;
 
@@ -961,7 +1000,8 @@ namespace Control_Gym.Capa_de_presentacion
 
             private void PintarControl()
             {
-                if (_dtp.Width <= 0 || _dtp.Height <= 0) return;
+                if (_disposed || _dtp.IsDisposed || !_dtp.IsHandleCreated || _dtp.Width <= 0 || _dtp.Height <= 0) return;
+
                 Color fondo = _dtp.Enabled ? TemaManager.FondoSecundario : TemaManager.FondoPrincipal;
                 Color texto = _dtp.Enabled ? TemaManager.TextoPrincipal : TemaManager.TextoSecundario;
                 Color borde = Color.FromArgb(95, TemaManager.TextoSecundario);
@@ -980,6 +1020,93 @@ namespace Control_Gym.Capa_de_presentacion
                     using (SolidBrush bf = new SolidBrush(texto)) g.FillPolygon(bf, flecha);
                 }
             }
+
+            public void Dispose()
+            {
+                if (_disposed) return;
+                _disposed = true;
+
+                _dtp.HandleCreated -= Dtp_HandleCreated;
+                _dtp.HandleDestroyed -= Dtp_HandleDestroyed;
+                _dtp.DropDown -= Dtp_DropDown;
+
+                if (Handle != IntPtr.Zero) ReleaseHandle();
+            }
+        }
+
+        private void ConfigurarBarraFiltrosAdaptativa()
+        {
+            if (tlpBarraFiltros == null) return;
+
+            if (_flpRangos == null || _flpRangos.IsDisposed)
+            {
+                _flpRangos = new FlowLayoutPanel
+                {
+                    Dock = DockStyle.Fill,
+                    FlowDirection = FlowDirection.LeftToRight,
+                    WrapContents = true,
+                    AutoScroll = false,
+                    Margin = new Padding(4, 3, 4, 3),
+                    BackColor = Color.Transparent
+                };
+            }
+
+            tlpBarraFiltros.SuspendLayout();
+            _flpRangos.SuspendLayout();
+
+            tlpBarraFiltros.Controls.Clear();
+            tlpBarraFiltros.ColumnStyles.Clear();
+            tlpBarraFiltros.RowStyles.Clear();
+
+            tlpBarraFiltros.ColumnCount = 6;
+            tlpBarraFiltros.RowCount = 2;
+
+            tlpBarraFiltros.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 132F)); // Etiquetas
+            tlpBarraFiltros.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112F)); // dtpDesde
+            tlpBarraFiltros.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 54F));  // Hasta:
+            tlpBarraFiltros.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112F)); // dtpHasta
+            tlpBarraFiltros.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));  // Combo / Botones de rango
+            tlpBarraFiltros.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 132F)); // Exportar PNG
+
+            tlpBarraFiltros.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
+            tlpBarraFiltros.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            // Fila 0
+            tlpBarraFiltros.Controls.Add(lblTipoInforme, 0, 0);
+            tlpBarraFiltros.Controls.Add(cmbTipoInforme, 1, 0);
+            tlpBarraFiltros.SetColumnSpan(cmbTipoInforme, 4);
+            cmbTipoInforme.Dock = DockStyle.Fill;
+            tlpBarraFiltros.Controls.Add(btnExportarPng, 5, 0);
+
+            // Fila 1
+            tlpBarraFiltros.Controls.Add(lblDesde, 0, 1);
+            tlpBarraFiltros.Controls.Add(dtpDesde, 1, 1);
+            tlpBarraFiltros.Controls.Add(lblHasta, 2, 1);
+            tlpBarraFiltros.Controls.Add(dtpHasta, 3, 1);
+
+            _flpRangos.Controls.Clear();
+            var rangos = new[]
+            {
+        (btn: btnHoy, ancho: 64),
+        (btn: btnSemana, ancho: 104),
+        (btn: btnMesActual, ancho: 96),
+        (btn: btnAnioActual, ancho: 98),
+        (btn: btnTodo, ancho: 122)
+    };
+
+            foreach (var item in rangos)
+            {
+                item.btn.Dock = DockStyle.None;
+                item.btn.Size = new Size(item.ancho, 32);
+                item.btn.Margin = new Padding(0, 2, 6, 2);
+                _flpRangos.Controls.Add(item.btn);
+            }
+
+            tlpBarraFiltros.Controls.Add(_flpRangos, 4, 1);
+            tlpBarraFiltros.SetColumnSpan(_flpRangos, 2);
+
+            _flpRangos.ResumeLayout(true);
+            tlpBarraFiltros.ResumeLayout(true);
         }
     }
 }
